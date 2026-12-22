@@ -1,6 +1,8 @@
 # Drift Harbor GP — 10-Kart Grand Prix
 
-[![make.fun](https://img.shields.io/badge/make.fun-best--kart--racer--game-blue)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
+[![make.fun · best-kart-racer-game-20261222-1600](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/alie121/drift-harbor-gp/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/alie121/drift-harbor-gp/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Entry for the make.fun bounty **"Make the best kart racer game"**
@@ -12,8 +14,15 @@ synthesised with WebAudio.
 
 ## Play
 
-Open `game/index.html` in a desktop browser (or serve `game/` with any static
-file server). Click once to start audio, then race.
+Serve `game/` over HTTP and open it in desktop Chrome (the ES modules load
+over HTTP, as the kit's static-files rule intends):
+
+```sh
+node serve.ts        # then open http://localhost:8080
+```
+
+Any static file server pointed at `game/` works the same. Click once to
+start audio, then race.
 
 | Action | Keys |
 | --- | --- |
@@ -97,14 +106,19 @@ captured from the deterministic scenes in `game/js/screenshots-scene.js`
 
 ## Rules relied on
 
-From the kit's `RULES.txt` / competition description: the game is static
-files under `game/` with no network request and no build step; `main.ts` at
-the repository root hands in `game/`, `screenshots/` (3–4 PNG/JPEG, first by
-name is the cover) and `dossier.json` written by `buildDossier`;
-`vendor/makefun-game.ts` is copied unchanged; `LICENSE` is OSI-approved
-(MIT); screenshots show a track, karts on a grid, items, a lap counter and a
-finish; source is split into files with one clear job each because the judge
-reads a source outline beside the screenshots.
+From the kit's `RULES.txt`: the game is "static files under `game/` with no
+build step: served by any static HTTP server, `game/index.html` opens in
+desktop Chrome and plays with no network request" (competition description);
+the `references` check explicitly allows module scripts and static imports
+inside `game/`. `main.ts` at the repository root hands in `game/`,
+`screenshots/` (3–4 PNG/JPEG, first by name is the cover) and `dossier.json`
+written by `buildDossier`; `vendor/makefun-game.ts` is copied unchanged;
+`LICENSE` is OSI-approved (MIT); screenshots show a track, karts on a grid,
+items, a lap counter and a finish; source is split into files with one clear
+job each because the judge reads a source outline beside the screenshots.
+Competition opening 2026-12-22T16:00:00Z (RULES.txt); this repository's
+first commit 2026-12-22T16:06:03Z and its GitHub creation 2026-12-22
+23:26 WIB (16:26Z) are both after the opening.
 
 ## Layout
 
@@ -114,24 +128,32 @@ vendor/makefun-game.ts   kit library, unchanged
 game/index.html          page shell + HUD
 game/css/style.css       menus and HUD
 game/js/engine/          gl, math, mesh, particles, camera, input, audio
-game/js/track/           spline track builder + the three circuits as data
+game/js/track/           Track (construction), geometry (road ribbon),
+                         scenery (props), checkpoints (queries), tracks data
 game/js/kart/            physics, collision tiers, items, AI drivers
 game/js/race/            race state machine, Grand Prix scoring
+game/js/modes/           menu screens, cup/results flow
 game/js/ui/              HUD and DOM menus
+game/js/effects.js       event effects, particles, ambient life
 game/js/save.js          localStorage persistence
-game/js/main.js          boot, modes, fixed-step loop, effects
+game/js/main.js          boot, fixed-step loop, rendering
+serve.ts                 local static server for game/ (Node, no deps)
+reports/                 outline, kit check output, playtest record
 game/js/screenshots-scene.js  deterministic screenshot scenes
 screenshots/             01-cover, 02-collision, 03-items, 04-finish
 ```
 
 ## Playtest record
 
-Headless automated playtests (autopilot driving the player kart through the
-real simulation, keyboard-only paths exercised via the same input shape):
-Grand Prix Harbor 3 laps finished with all 10 karts classified; Canyon and
-Sky Garden full races finished on Hard; Time Trial recorded a 371-sample
-ghost and replayed it on the next run; Battle ran the full 180 s to a
-points result; shield absorbed a heavy hit with no spin; unshielded heavy
-produced 0.8 s spin + 0.6 s stun; wrong-way warning triggered. Audio is
-synthesised but was not heard in the headless environment, and human driving
-feel / frame rate on a real GPU remain unverified.
+2026-12-22, headless Google Chrome for Testing 159.0.8154.6 on Linux,
+game served by `node serve.ts` (full detail in `reports/playtest.md`):
+title → Grand Prix → cup → kart select → race driven by keyboard events
+(Enter/W); the full 3-lap 10-kart Harbor race then ran through the real
+simulation with autopilot input (player finished 9th, 9/10 classified when
+the results state closed the race, best lap 18.3 s, 18 collisions).
+Collision tiers light/medium/heavy/crash verified; a shield absorbed a
+heavy hit with no spin, unshielded heavy gave 0.8 s spin + 0.6 s stun.
+Time Trial: run 1 finished and saved a 121-sample ghost, run 2 loaded it.
+Battle ran the full 180 s to a points result. Audio is synthesised but was
+not heard (headless), and human driving feel / frame rate on a real GPU /
+physical keyboard play remain **not verified**.
