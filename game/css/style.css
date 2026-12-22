@@ -1,40 +1,55 @@
 /* Drift Harbor GP — menu and HUD styling. Big type, high contrast, no clutter. */
+/* Design tokens: one HUD panel style everywhere, fixed zones, tabular numbers,
+   warm-yellow player accent. Every HUD element sits in a panel (never floating
+   text on the scene) and the HUD layer draws last, above vignette/particles. */
+:root {
+  --hud-panel: rgba(8, 24, 44, .82);
+  --hud-border: rgba(255, 255, 255, .55);
+  --hud-radius: 8px;
+  --hud-padding: 12px;
+  --hud-text: #ffffff;
+  --player-accent: #ffd23e;
+}
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2038;
-  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #fff;
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #fff;
   user-select: none; -webkit-user-select: none; }
 #gl-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 .hidden { display: none !important; }
 
 /* ---------- HUD ---------- */
-#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-#hud-position { position: absolute; top: 18px; left: 24px; font-size: 58px; font-weight: 900;
-  letter-spacing: 1px; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 22px rgba(0,0,0,.35); }
-#hud-position .hud-dim { font-size: 30px; opacity: .75; }
-#hud-lap { position: absolute; top: 22px; right: 26px; font-size: 40px; font-weight: 900;
-  text-shadow: 0 3px 0 rgba(0,0,0,.45); }
-#hud-timer { position: absolute; top: 74px; right: 28px; font-size: 21px; font-weight: 700;
-  opacity: .92; text-shadow: 0 2px 0 rgba(0,0,0,.5); text-align: right; }
-#hud-speed { position: absolute; left: 22px; bottom: 20px; font-size: 30px; font-weight: 900;
-  background: rgba(8,24,44,.82); border: 3px solid rgba(255,255,255,.55);
-  border-radius: 16px; padding: 8px 18px; min-width: 168px; text-align: center;
-  text-shadow: 0 3px 0 rgba(0,0,0,.45); }
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  font-variant-numeric: tabular-nums; }
+#hud > div, #hud-minimap {
+  background: var(--hud-panel); border: 2px solid var(--hud-border);
+  border-radius: var(--hud-radius); color: var(--hud-text);
+}
+#hud-position { position: absolute; top: 18px; left: 22px; font-size: 46px; font-weight: 900;
+  letter-spacing: 1px; line-height: 1.05; padding: 8px var(--hud-padding);
+  border-left: 6px solid var(--player-accent); min-width: 168px; }
+#hud-position .hud-dim { font-size: 24px; opacity: .8; }
+#hud-lap { position: absolute; top: 18px; right: 22px; font-size: 24px; font-weight: 900;
+  line-height: 1.05; padding: 12px var(--hud-padding); min-width: 132px; text-align: center; }
+#hud-timer { position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+  font-size: 20px; font-weight: 800; line-height: 1.05; white-space: nowrap;
+  padding: 12px var(--hud-padding); text-align: center; }
+#hud-speed { position: absolute; left: 22px; bottom: 20px; font-size: 22px; font-weight: 900;
+  padding: var(--hud-padding); min-width: 150px; text-align: center; }
 #hud-item { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
-  width: 92px; height: 92px; border-radius: 18px; background: rgba(8,24,44,.72);
-  border: 3px solid rgba(255,255,255,.85); display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 2px; }
-#hud-item-icon { font-size: 44px; line-height: 1; font-weight: 900; }
+  width: 96px; height: 96px; border-color: var(--player-accent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#hud-item-icon { font-size: 52px; line-height: 1; font-weight: 900; }
 #hud-item-name { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-#hud-item.empty { opacity: .45; }
+#hud-item.empty { opacity: .55; }
 #hud-message { position: absolute; left: 50%; top: 30%; transform: translate(-50%,-50%);
-  font-size: 92px; font-weight: 900; letter-spacing: 2px; text-align: center;
-  text-shadow: 0 5px 0 rgba(0,0,0,.5), 0 0 34px rgba(255,190,60,.55); }
-#hud-wrongway { position: absolute; left: 50%; top: 16%; transform: translateX(-50%);
-  font-size: 44px; font-weight: 900; color: #ff5347; letter-spacing: 2px;
-  text-shadow: 0 3px 0 rgba(0,0,0,.6); }
-#hud-minimap { position: absolute; right: 22px; bottom: 18px; background: rgba(8,24,44,.55);
-  border-radius: 14px; border: 2px solid rgba(255,255,255,.35); }
-#vignette { position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0;
+  font-size: 84px; font-weight: 900; letter-spacing: 2px; text-align: center;
+  padding: 4px 28px; }
+#hud-message:empty { display: none; }
+#hud-wrongway { position: absolute; left: 50%; top: 15%; transform: translateX(-50%);
+  font-size: 40px; font-weight: 900; color: #ff8a7a; letter-spacing: 2px;
+  padding: 6px 22px; border-color: #ff5347; }
+#hud-minimap { position: absolute; right: 22px; bottom: 18px; }
+#vignette { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0;
   box-shadow: inset 0 0 140px 40px rgba(220,30,20,.85); transition: opacity .12s; }
 
 /* ---------- Menus ---------- */
@@ -60,12 +75,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2038;
 .menu-note b { color: #ffd23e; }
 .panel h2 { font-size: 42px; font-weight: 900; letter-spacing: 1px; color: #ffd23e;
   text-shadow: 0 3px 0 rgba(0,0,0,.45); margin-bottom: 16px; }
-.results-table { margin: 2px auto 6px; border-collapse: collapse; font-size: 17px; font-weight: 700; }
-.panel.results { padding: 12px 36px 28px; max-height: 96vh; }
-.panel.results .menu-list { margin: 12px 0 6px; }
-.panel.results .menu-btn { padding: 9px 18px; font-size: 21px; }
-.panel.results h2 { font-size: 30px; margin: 8px 0 4px; }
-.results-table td { padding: 1.5px 16px; text-align: left; }
+.results-table { margin: 2px auto 4px; border-collapse: collapse; font-size: 16px; font-weight: 700; }
+.panel.results { padding: 10px 36px 24px; max-height: 96vh; }
+.panel.results .menu-list { margin: 10px 0 0; }
+.panel.results .menu-btn { padding: 8px 18px; font-size: 20px; }
+.panel.results h2 { font-size: 27px; margin: 6px 0 2px; }
+.results-table td { padding: 1px 16px; text-align: left; }
 .results-table td.pos { text-align: right; color: #ffd23e; font-weight: 900; }
 .results-table td.pts { text-align: right; color: #9fe8ff; }
 .results-table tr.me td { background: rgba(255,210,62,.22); border-radius: 8px; }

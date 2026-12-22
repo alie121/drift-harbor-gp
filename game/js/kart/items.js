@@ -8,8 +8,8 @@ import { applyImpact } from "./collision.js";
 export const ITEMS = {
   boost:     { name: "Turbo",     icon: "»",  color: 0xff8c1a },
   shield:    { name: "Shield",    icon: "◎",  color: 0x54c8ff },
-  missile:   { name: "Missile",   icon: "▲",  color: 0xe23b30 },
-  oil:       { name: "Oil",       icon: "●",  color: 0x2b2f36 },
+  missile:   { name: "Missile",   icon: "▲",  color: 0xff7a6b },
+  oil:       { name: "Oil",       icon: "●",  color: 0xa9c2d8 },
   star:      { name: "Star",      icon: "★",  color: 0xffd23e },
   lightning: { name: "Lightning", icon: "⚡", color: 0xffe93e },
   magnet:    { name: "Magnet",    icon: "◉",  color: 0xff5d8f },

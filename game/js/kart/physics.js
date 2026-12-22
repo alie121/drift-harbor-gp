@@ -316,13 +316,16 @@ export class Kart {
     tube(out, at(-0.72, -0.62, 0.85), at(-0.82, -0.55, 1.95), 0.09 * S, rgb(0x22262e), 6);
     tube(out, at(-0.72, 0.62, 0.85), at(-0.82, 0.55, 1.95), 0.09 * S, rgb(0x22262e), 6);
     tube(out, at(-0.82, -0.55, 1.95), at(-0.82, 0.55, 1.95), 0.09 * S, rgb(0x22262e), 6);
-    // Rear spoiler on twin mounts with endplates.
+    // Rear spoiler on twin mounts; suit-coloured endplates and a rear
+    // number plate give every kart a silhouette accent beyond body colour.
     for (const side of [-1, 1]) {
       B(-1.42, side * 0.68, 1.02, 0.16, 0.72, 0.34, rgb(0x22262e));
-      B(-1.52, side * 1.02, 1.42, 0.1, 0.52, 0.78, body, -0.14);
+      B(-1.52, side * 1.02, 1.42, 0.1, 0.52, 0.78, this.suit, -0.14);
     }
     B(-1.52, 0, 1.46, 2.15, 0.14, 0.72, shade(body, 0.88), -0.14);
     B(-1.52, 0, 1.56, 2.15, 0.07, 0.3, rgb(0xf8f8f8), -0.14);
+    B(-1.8, 0, 0.95, 0.72, 0.5, 0.08, rgb(0xf8f8f8), 0, 0);       // number plate
+    B(-1.85, 0, 0.95, 0.3 + (this.id % 3) * 0.14, 0.3, 0.05, this.suit, 0, 0);
     // Rear bumper, brake lights (bright while braking), exhausts + flames.
     B(-1.62, 0, 0.5, 1.9, 0.42, 0.3, shade(body, 0.78));
     for (const side of [-1, 1]) {
