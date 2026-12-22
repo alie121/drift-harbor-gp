@@ -70,7 +70,7 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  player kart is the largest kart in frame — player height 193px
 03-items.png (?shot=items)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 162634 bytes
+  PASS  size <= 262144 bytes — 159167 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [510,18..770,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,642..172,700]
@@ -92,16 +92,16 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 22px
   PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
   PASS  no coin overlaps the item-slot zone — 0 coin(s)
-  PASS  player kart box >= 8% of frame height — 20.3% [368,332..587,478]
-  PASS  player kart fully in frame — [368,332..587,478]
-  PASS  Marlin kart box >= 8% of frame height — 8.7% [608,332..700,395]
-  PASS  Marlin kart fully in frame — [608,332..700,395]
-  PASS  Juno kart box >= 8% of frame height — 16.3% [748,306..900,423]
-  PASS  Juno kart fully in frame — [748,306..900,423]
+  PASS  player kart box >= 8% of frame height — 20.6% [367,337..586,485]
+  PASS  player kart fully in frame — [367,337..586,485]
+  PASS  Marlin kart box >= 8% of frame height — 8.2% [615,324..704,383]
+  PASS  Marlin kart fully in frame — [615,324..704,383]
+  PASS  Juno kart box >= 8% of frame height — 15.6% [744,299..895,411]
+  PASS  Juno kart fully in frame — [744,299..895,411]
   PASS  player box does not overlap Marlin box
   PASS  player box does not overlap Juno box
   PASS  Marlin box does not overlap Juno box
-  PASS  player kart is the largest kart in frame — player height 146px
+  PASS  player kart is the largest kart in frame — player height 148px
   PASS  items slot shows Missile — Missile
 04-finish.jpg (?shot=finish)
   PASS  dimensions 1280x720 — 1280x720

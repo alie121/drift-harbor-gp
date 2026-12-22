@@ -297,24 +297,25 @@ export class ItemSystem {
         rgb(0xffd23e), rgb(0xd9940d));
     }
     for (const m of this.missiles) {
-      // Horizontal rocket along its heading: white body, red stepped nose,
-      // red cross fins and a two-stage flame, sized to read at thumbnail size.
+      // Horizontal rocket along its heading: long white body, red stepped
+      // nose, big red cross fins, two-stage flame,
+      // sized to read clearly at thumbnail size without dwarfing karts.
       const yaw = m.heading;
       const fx = Math.sin(yaw), fz = Math.cos(yaw);
       const at = (d) => [m.x + fx * d, m.z + fz * d];
-      let [px, pz] = at(0.3);
-      box(out, px, m.y, pz, 1.12, 1.12, 3.6, rgb(0xf2f2f2), yaw);
-      [px, pz] = at(2.35);
-      box(out, px, m.y, pz, 0.74, 0.74, 1.0, rgb(0xe23b30), yaw);
-      [px, pz] = at(3.15);
-      box(out, px, m.y, pz, 0.34, 0.34, 0.75, rgb(0xe23b30), yaw);
-      [px, pz] = at(-1.55);
-      box(out, px, m.y, pz, 0.18, 2.5, 1.05, rgb(0xe23b30), yaw);
-      box(out, px, m.y, pz, 2.6, 0.18, 1.05, rgb(0xe23b30), yaw);
-      [px, pz] = at(-2.45);
-      box(out, px, m.y, pz, 0.78, 0.78, 0.95, rgb(0xffa53e), yaw + time * 9);
-      [px, pz] = at(-3.45);
-      box(out, px, m.y, pz, 0.52, 0.52, 0.8, rgb(0xffd23e), yaw - time * 7);
+      let [px, pz] = at(0.2);
+      box(out, px, m.y, pz, 0.9, 0.9, 2.9, rgb(0xf2f2f2), yaw);
+      [px, pz] = at(1.9);
+      box(out, px, m.y, pz, 0.62, 0.62, 0.85, rgb(0xe23b30), yaw);
+      [px, pz] = at(2.55);
+      box(out, px, m.y, pz, 0.3, 0.3, 0.6, rgb(0xe23b30), yaw);
+      [px, pz] = at(-1.25);
+      box(out, px, m.y, pz, 0.16, 2.1, 0.9, rgb(0xe23b30), yaw);
+      box(out, px, m.y, pz, 2.2, 0.16, 0.9, rgb(0xe23b30), yaw);
+      [px, pz] = at(-2.0);
+      box(out, px, m.y, pz, 0.68, 0.68, 0.8, rgb(0xffa53e), yaw + time * 9);
+      [px, pz] = at(-2.75);
+      box(out, px, m.y, pz, 0.46, 0.46, 0.65, rgb(0xffd23e), yaw - time * 7);
     }
     for (const s of this.slicks) {
       disc(out, s.x, s.y + 0.17, s.z, 1.9, rgb(0x14181f), 16);

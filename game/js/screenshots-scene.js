@@ -198,14 +198,29 @@ export function setupShot(game, name) {
       coin.z = pp.z + pfz * d - pfx * lat;
       coin.y = pp.groundY;
     });
+    for (let i = 0; i < 4; i++) {
+      game.step(STEP, { throttle: 1, steer: 0, drift: false });
+    }
     game.player.heldItem = "missile";
     const events = [];
     game.items.useItem(game.player, game.karts, events);
     game.player.heldItem = "missile"; // slot shows the next missile ready
-    // Freeze early in the flight: missile large in frame, target just ahead.
-    for (let i = 0; i < 6; i++) {
-      game.step(STEP, { throttle: 1, steer: 0, drift: false });
+    // Stage the missile mid-flight, centre frame, flying at the target:
+    // halfway from player to target, raised clear of the road surface so
+    // the white body, red nose/fins and flame read at thumbnail size.
+    // (No steps after firing: at full closing speed it would already have
+    // hit the target and vanished before the frozen frame.)
+    let missile = game.items.missiles[0];
+    if (!missile) {
+      missile = { x: pp.x, z: pp.z, y: pp.y + 2.4, vx: 0, vz: 0,
+        heading: pp.heading, target, owner: pp, life: 7 };
+      game.items.missiles.push(missile);
     }
+    missile.x = pp.x + (target.x - pp.x) * 0.52;
+    missile.z = pp.z + (target.z - pp.z) * 0.52;
+    missile.y = Math.max(pp.y, target.y) + 2.0;
+    missile.heading = Math.atan2(target.x - missile.x, target.z - missile.z);
+    missile.target = target;
     game.player.position = 3;
     // Offset chase view so the missile reads in profile against the road
     // instead of hiding behind the player's kart.
