@@ -1,0 +1,124 @@
+# Drift Harbor GP — 10-Kart Grand Prix
+
+[![make.fun](https://img.shields.io/badge/make.fun-best--kart--racer--game-blue)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+Entry for the make.fun bounty **"Make the best kart racer game"**
+([best-kart-racer-game-20261222-1600](https://make.fun/bounty/best-kart-racer-game-20261222-1600)):
+a complete, original 3D kart racer that runs offline in desktop Chrome from
+static files. Raw WebGL 2 written from scratch — no libraries, no downloaded
+assets, no network requests. Every mesh is procedural, every sound is
+synthesised with WebAudio.
+
+## Play
+
+Open `game/index.html` in a desktop browser (or serve `game/` with any static
+file server). Click once to start audio, then race.
+
+| Action | Keys |
+| --- | --- |
+| Accelerate / brake & reverse | `W`/`S` or `↑`/`↓` |
+| Steer | `A`/`D` or `←`/`→` |
+| Drift (hold while steering, release for mini-boost) | `Shift` or `Space` |
+| Use item | `E` or `Ctrl` |
+| Camera (chase / close / cockpit) | `C` |
+| Pause | `Esc` or `P` |
+| Menus | arrows + `Enter`, `Esc` back, or mouse |
+
+## What's in the game
+
+- **10 karts on the grid** — you plus 9 AI rivals with racing lines,
+  rubber-banding (Normal/Hard), trap avoidance and item use.
+- **3 tracks** — Harbor Circuit (flat and wide, lighthouse, boost pad before
+  the final corner, dirt shortcut), Canyon Run (climbs, tunnel arch, jump
+  ramp, shortcut), Sky Garden (narrow banked corners above the clouds, rough
+  patch that steals grip).
+- **Grand Prix** — three cups (Tidepool, Gale, Tempest) of three tracks each,
+  points 10-8-6-5-4-3-2-1-0-0, cup standings after every race.
+- **Single Race** — track, 1–5 laps, 0–9 rivals, three difficulties.
+- **Time Trial** — solo, best lap/total saved, your best run replayed as a
+  translucent ghost.
+- **Battle** — 3 minutes; missile, oil and heavy/crash hits cost a point,
+  most points wins.
+- **4 items** from spinning boxes, weighted by position so trailing karts get
+  comebacks: Turbo boost, Shield bubble, homing Missile, Oil slick.
+- **Drift mini-boosts** in three tiers (blue / orange / purple sparks),
+  boost pads, off-road slowdown with dust, wrong-way warning, mini-map.
+- **Kart types** — Light, Balanced, Heavy (weight changes collision push).
+- **Options** — difficulty, camera, music/effects volume, collision shake
+  on/off, key rebinding, reset save. Best laps, ghosts and cup records
+  persist in `localStorage` under `kartracer-save-v1`.
+
+## Collision rules
+
+Impacts are measured by relative speed at contact:
+
+| Tier | Relative speed | Effect |
+| --- | --- | --- |
+| Light | < 15 | push apart, a few sparks, soft tap |
+| Medium | 15–30 | −15% speed, 0.3 s stun, sparks + dust, small shake |
+| Heavy | 30–50 | −30% speed, 0.6 s stun, 0.8 s spin-out (Heavy karts resist), shockwave ring |
+| Crash | > 50 | both spin out 1.0 s, −50% speed, hop, red edge flash, strong shake |
+
+A shield absorbs one medium-or-heavier hit and shatters. After any hit a
+1.0 s invulnerability window turns repeat contact into push-only, so stuns
+never chain. Walls bounce about 40% of the normal velocity and scrape with
+sparks. Missiles count as heavy, oil as medium plus spin-out. Collision
+counts are shown on the results screen, never in the HUD.
+
+## Hand-in program
+
+`main.ts` (Node 22.18+, no dependencies) copies `game/` and `screenshots/`
+into the output directory (`MAKEFUN_OUTPUT_DIR`, or `/output` in the grader)
+and writes `dossier.json` via `buildDossier` from `vendor/makefun-game.ts`
+(the kit's copy, unchanged). It is deterministic: two runs write identical
+bytes.
+
+```sh
+node main.ts
+```
+
+Screenshots in `screenshots/` are real renders of the game's own code,
+captured from the deterministic scenes in `game/js/screenshots-scene.js`
+(`?shot=cover|collision|items|finish`, fixed seeds).
+
+## Rules relied on
+
+From the kit's `RULES.txt` / competition description: the game is static
+files under `game/` with no network request and no build step; `main.ts` at
+the repository root hands in `game/`, `screenshots/` (3–4 PNG/JPEG, first by
+name is the cover) and `dossier.json` written by `buildDossier`;
+`vendor/makefun-game.ts` is copied unchanged; `LICENSE` is OSI-approved
+(MIT); screenshots show a track, karts on a grid, items, a lap counter and a
+finish; source is split into files with one clear job each because the judge
+reads a source outline beside the screenshots.
+
+## Layout
+
+```
+main.ts                  hand-in program (Node 22)
+vendor/makefun-game.ts   kit library, unchanged
+game/index.html          page shell + HUD
+game/css/style.css       menus and HUD
+game/js/engine/          gl, math, mesh, particles, camera, input, audio
+game/js/track/           spline track builder + the three circuits as data
+game/js/kart/            physics, collision tiers, items, AI drivers
+game/js/race/            race state machine, Grand Prix scoring
+game/js/ui/              HUD and DOM menus
+game/js/save.js          localStorage persistence
+game/js/main.js          boot, modes, fixed-step loop, effects
+game/js/screenshots-scene.js  deterministic screenshot scenes
+screenshots/             01-cover, 02-collision, 03-items, 04-finish
+```
+
+## Playtest record
+
+Headless automated playtests (autopilot driving the player kart through the
+real simulation, keyboard-only paths exercised via the same input shape):
+Grand Prix Harbor 3 laps finished with all 10 karts classified; Canyon and
+Sky Garden full races finished on Hard; Time Trial recorded a 371-sample
+ghost and replayed it on the next run; Battle ran the full 180 s to a
+points result; shield absorbed a heavy hit with no spin; unshielded heavy
+produced 0.8 s spin + 0.6 s stun; wrong-way warning triggered. Audio is
+synthesised but was not heard in the headless environment, and human driving
+feel / frame rate on a real GPU remain unverified.
