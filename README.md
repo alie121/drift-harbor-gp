@@ -40,10 +40,23 @@ file server). Click once to start audio, then race.
   translucent ghost.
 - **Battle** — 3 minutes; missile, oil and heavy/crash hits cost a point,
   most points wins.
-- **4 items** from spinning boxes, weighted by position so trailing karts get
-  comebacks: Turbo boost, Shield bubble, homing Missile, Oil slick.
+- **7 items** from spinning boxes, weighted by position so trailing karts get
+  comebacks: Turbo boost, Shield bubble, homing Missile, Oil slick,
+  **Star** (8 s invincible rainbow power — faster, shrugs off hits, rams
+  rivals into a spin), **Lightning** (every rival shrinks and slows for
+  6 s; a shield absorbs the strike), and **Magnet** (10 s pulling nearby
+  coins to you).
+- **Coins** — gold lines and arcs on every track; each coin is a small
+  speed kick, counted in the HUD and on the results screen.
+- **Living tracks** — layered kart bodywork with spoked steering wheels,
+  suited drivers, exhaust flames and brake lights; textured asphalt with
+  tyre grooves, edge lines, kerbs, guardrails and drift skid marks; harbor
+  cranes, boats, crowds and a lighthouse, canyon strata mesas, a lit tunnel
+  and tumbleweed, sky-garden floating islands, waterfalls and balloons,
+  plus drifting clouds and birds overhead. All procedural WebGL2, no assets.
 - **Drift mini-boosts** in three tiers (blue / orange / purple sparks),
-  boost pads, off-road slowdown with dust, wrong-way warning, mini-map.
+  animated boost pads, off-road slowdown with dust, wrong-way warning,
+  mini-map.
 - **Kart types** — Light, Balanced, Heavy (weight changes collision push).
 - **Options** — difficulty, camera, music/effects volume, collision shake
   on/off, key rebinding, reset save. Best laps, ghosts and cup records

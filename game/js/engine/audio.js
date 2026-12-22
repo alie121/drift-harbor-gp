@@ -150,6 +150,21 @@ export class GameAudio {
       this.tone(f, 0.34, "triangle", 0.18, null, i * 0.16));
   }
   click() { this.tone(660, 0.06, "triangle", 0.1); }
+  coin() { this.tone(1568, 0.09, "square", 0.07); this.tone(2093, 0.18, "square", 0.07, null, 0.07); }
+  star() {
+    [784, 988, 1175, 1568, 1175, 1568, 2093].forEach((f, i) =>
+      this.tone(f, 0.16, "triangle", 0.15, null, i * 0.09));
+    this.noise(0.5, 0.08, 6000, "highpass");
+  }
+  lightning() {
+    this.noise(0.42, 0.3, 3800, "highpass");
+    this.tone(2400, 0.4, "sawtooth", 0.12, 180);
+    this.tone(64, 0.5, "sine", 0.32, 34, 0.05);
+  }
+  magnet() {
+    this.tone(392, 0.5, "sine", 0.14, 784);
+    this.tone(587, 0.5, "triangle", 0.1, 1175, 0.12);
+  }
 
   /** Tiny step sequencer: one loop per mode (title / race / results). */
   startMusic(mode) {

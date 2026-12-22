@@ -293,7 +293,7 @@ export class ItemSystem {
     for (const c of this.track.coins) {
       if (!c.active) continue;
       const bob = Math.sin(time * 2.6 + c.spin) * 0.18;
-      coin(out, c.x, c.y + 1.25 + bob, c.z, 0.85, c.spin + time * 1.2,
+      coin(out, c.x, c.y + 1.2 + bob, c.z, 0.72, c.spin + time * 1.2,
         rgb(0xffd23e), rgb(0xd9940d));
     }
     for (const m of this.missiles) {

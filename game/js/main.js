@@ -19,6 +19,9 @@ import { Hud } from "./ui/hud.js";
 import { Menus } from "./ui/menus.js";
 import { loadSave, storeSave, resetSave } from "./save.js";
 import { setupShot } from "./screenshots-scene.js";
+import {
+  ball, box, cone, ellipsoid, quad, rgb, shade, tri, tube,
+} from "./engine/mesh.js";
 
 const STEP = 1 / 60;
 
@@ -43,6 +46,8 @@ export class Game {
     this.state = "title"; // title | menu | racing | paused | results
     this.trackCache = new Map();
     this.attractTime = 0;
+    this.skids = []; // drift skid-mark quads, newest last, capped
+    this.ambientTime = 0;
     this.pending = {}; // mode setup being chosen in menus
     this.cup = null;
     window.addEventListener("pointerdown", () => this.audio.unlock());
@@ -68,6 +73,8 @@ export class Game {
     this.trackObj = this.track(config.trackId);
     this.items = new ItemSystem(this.trackObj, this.rng);
     this.items.reset();
+    this.skids = [];
+    this.skidPrev = {};
     const field = config.mode === "timetrial" ? 1 : 1 + (config.aiCount ?? 9);
     this.karts = [];
     const types = ["light", "balanced", "heavy"];
@@ -155,6 +162,32 @@ export class Game {
       const tier = kart.driftTime > 1.7 ? 0xb46bff : kart.driftTime > 1.05 ? 0xff8c1a : 0x54c8ff;
       this.particles.burst(kart.x - fx * 1.2, kart.y + 0.35, kart.z - fz * 1.2,
         2, tier, 3.2, 0.4, "spark", 0.15);
+      // Skid marks under both rear wheels while the slide lasts.
+      if (!kart.airborne) {
+        for (const side of [-1, 1]) {
+          const wx = kart.x - fx * 1.12 + fz * side * 1.06;
+          const wz = kart.z - fz * 1.12 - fx * side * 1.06;
+          const key = `${kart.id}:${side}`;
+          const prev = this.skidPrev?.[key];
+          if (prev && Math.hypot(wx - prev[0], wz - prev[1]) > 0.7) {
+            this.skids.push([prev[0], prev[1], wx, wz, kart.groundY + 0.19, fz, fx]);
+            if (this.skids.length > 900) this.skids.splice(0, this.skids.length - 900);
+          }
+          (this.skidPrev ??= {})[key] = [wx, wz];
+        }
+      }
+    } else if (this.skidPrev) {
+      delete this.skidPrev[`${kart.id}:-1`];
+      delete this.skidPrev[`${kart.id}:1`];
+    }
+    if (kart.starTimer > 0) {
+      const cols = [0xff5d5d, 0xffd23e, 0x4ecb71, 0x3e9bff, 0xff5d8f];
+      this.particles.burst(kart.x, kart.y + 1.1, kart.z, 2,
+        cols[Math.floor(this.ambientTime * 8 + kart.id) % cols.length],
+        3.6, 0.55, "spark", 0.2);
+    }
+    if (kart.magnetTimer > 0 && this.rng() < 0.5) {
+      this.particles.burst(kart.x, kart.y + 1.4, kart.z, 1, 0xff5d8f, 2.4, 0.4, "spark", 0.15);
     }
     if (kart.boostTimer > 0) {
       this.particles.burst(kart.x - fx * 1.9, kart.y + 0.55, kart.z - fz * 1.9,
@@ -238,6 +271,31 @@ export class Game {
         case "impact":
           if (mine && e.kart.spinTimer > 0) this.audio.spin();
           break;
+        case "starUsed":
+          this.particles.burst(e.kart.x, e.kart.y + 1.6, e.kart.z, 30, 0xffd23e, 7, 0.8, "confetti", 0.2);
+          if (mine) { this.audio.star(); this.hud.flash("STAR POWER!", 1.2); }
+          break;
+        case "starHit":
+          this.particles.burst(e.x, e.y, e.z, 24, 0xffd23e, 9, 0.7, "spark", 0.2);
+          if (mine) { this.audio.spin(); this.hud.flash("STAR RAM!", 1); }
+          else if (e.owner?.isPlayer) this.audio.boost();
+          break;
+        case "lightningUsed":
+          if (mine) { this.audio.lightning(); this.hud.flash("LIGHTNING!", 1.2); }
+          else this.audio.lightning();
+          this.flashVignette();
+          break;
+        case "shrunk":
+          this.particles.burst(e.kart.x, e.kart.y + 1.4, e.kart.z, 16, 0xffe93e, 6, 0.6, "spark", 0.18);
+          if (mine) this.hud.flash("SHRUNK!", 1);
+          break;
+        case "magnetUsed":
+          if (mine) { this.audio.magnet(); this.hud.flash("COIN MAGNET!", 1.2); }
+          break;
+        case "coin":
+          this.particles.burst(e.x, e.y, e.z, 8, 0xffd23e, 3.6, 0.45, "spark", 0.15);
+          if (mine) this.audio.coin();
+          break;
         case "lap":
           this.audio.lap();
           this.hud.flash(e.final ? "FINAL LAP!" : `LAP ${e.kart.lap}`, 1.4);
@@ -261,6 +319,119 @@ export class Game {
     setTimeout(() => { this.vignette.style.opacity = "0"; }, 180);
   }
 
+  /**
+   * Animated life over the static scenery: sun, drifting clouds and birds
+   * everywhere; harbor wave sparkle and bobbing buoys; canyon tumbleweed;
+   * sky-garden hot-air balloons. Deterministic from time, no state.
+   */
+  drawAmbient(out, time) {
+    if (!this.trackObj) return;
+    const kind = this.trackObj.def.props;
+    const pal = this.trackObj.palette;
+    const eye = this.camera.eye;
+    // Sun disc + halo far along the palette sun direction.
+    const sunDir = pal.sun;
+    const sunPos = [eye[0] + sunDir[0] * 620, 150 + sunDir[1] * 190, eye[2] + sunDir[2] * 620];
+    ball(out, sunPos[0], sunPos[1], sunPos[2], 34, rgb(0xfff3b0), 7, 12);
+    ball(out, sunPos[0], sunPos[1], sunPos[2], 47, rgb(0xffe98a), 6, 10);
+    // Clouds drifting on a slow wind, layered heights.
+    for (let i = 0; i < 14; i++) {
+      const speed = 1.6 + (i % 4) * 0.5;
+      const cx = ((i * 137.5 + time * speed) % 640) - 320;
+      const cz = ((i * 211.3) % 560) - 280;
+      const cy = 74 + (i % 5) * 13 + Math.sin(time * 0.24 + i * 2.1) * 1.6;
+      const s = 1 + (i % 3) * 0.55;
+      const tint = kind === "canyon" ? rgb(0xfff1dd) : rgb(0xffffff);
+      ellipsoid(out, cx, cy, cz, 15 * s, 3.6 * s, 8.5 * s, tint, i * 0.7, 6, 10);
+      ellipsoid(out, cx + 9 * s, cy - 1.2, cz + 2, 10 * s, 2.8 * s, 6.5 * s,
+        shade(tint, 0.94), i, 5, 9);
+      ellipsoid(out, cx - 9.5 * s, cy - 1.6, cz - 1.5, 8.5 * s, 2.4 * s, 5.8 * s,
+        shade(tint, 0.9), i * 1.3, 5, 9);
+    }
+    // Birds: two flapping wings on wide lazy circles.
+    for (let i = 0; i < 9; i++) {
+      const a = time * (0.11 + (i % 3) * 0.02) + i * 2.4;
+      const r = 88 + (i % 4) * 34;
+      const bx = Math.sin(a) * r, bz = Math.cos(a) * r;
+      const by = 42 + (i % 3) * 9 + Math.sin(time * 1.7 + i * 3) * 2.2;
+      const heading = a + Math.PI / 2;
+      const fx = Math.sin(heading), fz = Math.cos(heading);
+      const flap = Math.sin(time * 9 + i * 1.9) * 0.75;
+      const col = rgb(kind === "canyon" ? 0x5a4232 : 0x2b3a4a);
+      for (const side of [-1, 1]) {
+        tri(out, [bx, by, bz],
+          [bx + fx * 1.5, by + 0.25, bz + fz * 1.5],
+          [bx + fz * side * 2.5 - fx * 0.7, by + flap, bz - fx * side * 2.5 - fz * 0.7], col);
+      }
+      ellipsoid(out, bx, by, bz, 0.42, 0.36, 1.05, shade(col, 1.25), heading, 4, 7);
+    }
+    if (kind === "harbor") {
+      // Wave sparkle strips on the sea + bobbing channel buoys.
+      for (let i = 0; i < 46; i++) {
+        const a = i * 2.39996; // golden-angle scatter on the water ring
+        const r = 228 + (i % 7) * 26;
+        const wx = Math.sin(a) * r + Math.sin(time * 0.7 + i) * 3;
+        const wz = Math.cos(a) * r + Math.cos(time * 0.55 + i * 1.3) * 3;
+        const len = 5 + (i % 4) * 2.2;
+        const glow = 0.75 + Math.sin(time * 2.2 + i * 2.7) * 0.35;
+        box(out, wx, -1.25, wz, len, 0.22, 0.85, shade(rgb(0xbdf3ff), glow), a + 1.2);
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.35;
+        const bx = Math.sin(a) * 218, bz = Math.cos(a) * 218;
+        const bobY = -1.1 + Math.sin(time * 1.8 + i * 1.7) * 0.42;
+        cone(out, bx, bobY, bz, 1.5, 3.1, rgb(i % 2 ? 0xe23b30 : 0x27ae60), 9);
+        ball(out, bx, bobY + 3.35, bz, 0.5, rgb(0xfff3b0), 5, 7);
+      }
+    } else if (kind === "canyon") {
+      // Tumbleweeds rolling across the infield on the wind.
+      for (let i = 0; i < 4; i++) {
+        const cycle = (time * (5.5 + i) + i * 97) % 300;
+        const tx = -150 + cycle;
+        const tz = -60 + i * 38 + Math.sin(time * 0.6 + i * 2) * 9;
+        const ty = 1.15 + Math.abs(Math.sin(time * 3.1 + i * 2.4)) * 0.85;
+        const roll = time * 2.6 + i;
+        for (let ringI = 0; ringI < 3; ringI++) {
+          const a = roll + ringI * 1.05;
+          tube(out,
+            [tx + Math.cos(a) * 1.15, ty + Math.sin(a) * 1.15, tz - 0.5],
+            [tx - Math.cos(a) * 1.15, ty - Math.sin(a) * 1.15, tz + 0.5],
+            0.09, rgb(0xb98a56), 4);
+        }
+        ellipsoid(out, tx, ty, tz, 1.05, 1.0, 1.05, rgb(0xc9a266), roll, 5, 7);
+      }
+      // Heat shimmer dust devils in the distance.
+      for (let i = 0; i < 3; i++) {
+        const a = time * 0.05 + i * 2.2;
+        const dx = Math.sin(a) * 175, dz = Math.cos(a) * 175;
+        for (let seg = 0; seg < 5; seg++) {
+          const sway = Math.sin(time * 2.4 + seg * 1.2 + i) * seg * 0.55;
+          cone(out, dx + sway, seg * 4.4 - 0.3, dz, 2.6 - seg * 0.34, 4.6,
+            shade(rgb(0xe8c898), 0.94 + seg * 0.03), 8);
+        }
+      }
+    } else {
+      // Hot-air balloons drifting over the garden.
+      const balloonCols = [[0xff5d5d, 0xffd23e], [0x3e9bff, 0xffffff],
+        [0x9b7bff, 0xff9ecb], [0x4ecb71, 0xffd23e], [0xff8c1a, 0xe23b30]];
+      for (let i = 0; i < 5; i++) {
+        const a = time * 0.021 * (1 + i * 0.14) + i * 1.75;
+        const r = 118 + i * 27;
+        const bx = Math.sin(a) * r, bz = Math.cos(a) * r;
+        const by = 46 + i * 7 + Math.sin(time * 0.5 + i * 2.2) * 3.2;
+        const [c1, c2] = balloonCols[i];
+        ellipsoid(out, bx, by, bz, 6.4, 7.6, 6.4, rgb(c1), a, 8, 12);
+        ellipsoid(out, bx, by + 0.4, bz, 6.55, 3.4, 6.55, rgb(c2), a + 0.4, 5, 12);
+        cone(out, bx, by - 10.6, bz, 2.5, 3.6, rgb(c2), 9);
+        box(out, bx, by - 11.9, bz, 2.7, 2.1, 2.7, rgb(0x8a5a33), a);
+        for (const [ox, oz] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) {
+          tube(out, [bx + ox * 1.9, by - 5.6, bz + oz * 1.9],
+            [bx + ox, by - 10.9, bz + oz], 0.07, rgb(0x5a4232), 4);
+        }
+      }
+    }
+  }
+
   // ------------------------------------------------------------- rendering
   render() {
     const palette = this.trackObj ? this.trackObj.palette : TRACKS[0].palette;
@@ -268,9 +439,17 @@ export class Game {
     const vp = this.renderer.viewProjection(this.camera, this.camera.fov());
     if (this.trackObj) this.renderer.drawStatic(this.trackObj.mesh, vp);
     const dyn = [];
+    const time = this.race ? this.race.time : this.attractTime;
+    this.drawAmbient(dyn, time);
+    // Drift skid marks lying on the asphalt.
+    for (const [x0, z0, x1, z1, y, nx, nz] of this.skids) {
+      const w = 0.15;
+      quad(dyn, [x0 - nx * w, y, z0 + nz * w], [x1 - nx * w, y, z1 + nz * w],
+        [x1 + nx * w, y, z1 - nz * w], [x0 + nx * w, y, z0 - nz * w], rgb(0x232830));
+    }
     if (this.karts) {
-      for (const kart of this.karts) kart.draw(dyn, this.race ? this.race.time : 0);
-      if (this.items) this.items.draw(dyn, this.race ? this.race.time : 0);
+      for (const kart of this.karts) kart.draw(dyn, time);
+      if (this.items) this.items.draw(dyn, time);
     }
     this.particles.draw(dyn);
     this.renderer.pushDynamic(dyn);
@@ -304,7 +483,7 @@ export class Game {
     this.race = null;
     const panel = this.menus.panel(`
       <div class="game-title">DRIFT HARBOR GP</div>
-      <div class="game-subtitle">10 karts · 3 tracks · 4 items · 3 cups</div>`);
+      <div class="game-subtitle">10 karts · 3 tracks · 7 items · coins · 3 cups</div>`);
     this.menus.buttonList(panel, [
       { label: "Grand Prix", sub: "Three cups, three tracks each, points for 10 places",
         action: () => this.showCups() },
@@ -566,7 +745,7 @@ export class Game {
       <table class="results-table">${rows}</table>
       <div class="menu-note">Your best lap <b>${formatTime(player.bestLap)}</b> ·
         total <b>${formatTime(player.finishTime || race.time)}</b> ·
-        collisions <b>${player.collisions}</b></div>
+        collisions <b>${player.collisions}</b> · coins <b>${player.coins}</b></div>
       ${isCup ? `<h2 style="margin-top:14px">${this.cup.def.name} Standings</h2>
         <table class="results-table">${cupRows}</table>` : ""}`);
     panel.classList.add("results");
@@ -594,6 +773,7 @@ export class Game {
   frame(now) {
     requestAnimationFrame((t) => this.frame(t));
     const dtReal = Math.min(0.1, (now - (this.lastFrame || now)) / 1000);
+    this.ambientTime += dtReal;
     this.lastFrame = now;
     if (this.state === "racing") {
       if (this.input.tapped("pause") && this.race.state !== "results") {

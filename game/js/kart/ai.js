@@ -23,6 +23,18 @@ export function aiInput(kart, ctx) {
   const lat = clamp(kart.aiOffset + wander, -track.width * 0.36, track.width * 0.36);
   let tx = s.x + s.nx * lat;
   let tz = s.z + s.nz * lat;
+  // Detour for a coin line just ahead when it is nearly on the racing line.
+  if (ctx.items?.coins || ctx.items?.track?.coins) {
+    let bestCoin = null, bestD = 17;
+    for (const coin of ctx.items.track.coins) {
+      if (!coin.active) continue;
+      const d = Math.hypot(coin.x - kart.x, coin.z - kart.z);
+      const ahead = (coin.x - kart.x) * Math.sin(kart.heading) +
+        (coin.z - kart.z) * Math.cos(kart.heading);
+      if (d < bestD && ahead > 4) { bestD = d; bestCoin = coin; }
+    }
+    if (bestCoin) { tx = bestCoin.x; tz = bestCoin.z; }
+  }
   // Avoid visible oil slicks just ahead.
   for (const slick of ctx.items.slicks) {
     const d = Math.hypot(slick.x - kart.x, slick.z - kart.z);
@@ -67,7 +79,9 @@ export function aiWantsItem(kart, ctx, dt) {
     kart.itemDelay = 0.7;
     return false;
   }
-  // Missiles wait for a target in range; oil drops when someone is close behind.
+  // Missiles wait for a target in range; lightning is wasted near the front;
+  // star and magnet fire as soon as the delay expires.
   if (kart.heldItem === "missile" && kart.position === 1) return false;
+  if (kart.heldItem === "lightning" && kart.position < 4) return false;
   return true;
 }

@@ -38,7 +38,10 @@ export class Hud {
       this.lap.textContent = `LAP ${Math.min(player.lap, race.laps)}/${race.laps}`;
     }
     const best = Number.isFinite(player.bestLap) ? ` · best ${formatTime(player.bestLap)}` : "";
-    this.timer.textContent = `${formatTime(race.time)}${best}`;
+    const fx = player.starTimer > 0 ? " · ★ STAR"
+      : player.magnetTimer > 0 ? " · MAGNET"
+      : player.shrinkTimer > 0 ? " · SHRUNK" : "";
+    this.timer.textContent = `${formatTime(race.time)}${best} · coins ${player.coins}${fx}`;
     this.speed.textContent = `${Math.round(Math.abs(player.speed) * 3.6)} km/h`;
     if (player.heldItem) {
       const item = ITEMS[player.heldItem];

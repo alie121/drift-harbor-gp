@@ -53,7 +53,22 @@ export function setupShot(game, name) {
     });
     runCountdown(game);
     driveSeconds(game, 8.5);
-    game.player.heldItem = "missile";
+    game.player.heldItem = "star";
+    game.player.coins = 6;
+    // A coin arc sweeping ahead of the player and a shielded rival in frame,
+    // so the cover shows the new pickups and living harbor at once.
+    const p = game.player;
+    const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
+    game.trackObj.coins.slice(0, 7).forEach((coin, i) => {
+      const d = 9 + i * 3.4;
+      const lat = Math.sin((i / 6) * Math.PI) * 4.2 - 2.1;
+      coin.active = true;
+      coin.x = p.x + fx * d + fz * lat;
+      coin.z = p.z + fz * d - fx * lat;
+      coin.y = p.groundY;
+    });
+    const shielded = game.karts[2];
+    shielded.shieldTimer = 9;
     game.camera.snapTo(game.player);
     for (let i = 0; i < 20; i++) game.camera.update(game.player, STEP);
   } else if (name === "collision") {
@@ -118,10 +133,25 @@ export function setupShot(game, name) {
     game.karts[3].x += Math.sin(game.player.heading) * 10;
     game.karts[3].z += Math.cos(game.player.heading) * 10;
     game.player.lap = 2;
+    game.player.coins = 9;
+    // Star power active on the player, a missile in flight, a shrunken rival
+    // and coins on the road: three new systems in one frame.
+    game.player.starTimer = 8;
+    target.shrinkTimer = 6;
+    const pp = game.player;
+    const pfx = Math.sin(pp.heading), pfz = Math.cos(pp.heading);
+    game.trackObj.coins.slice(0, 6).forEach((coin, i) => {
+      const d = 12 + i * 3.6;
+      const lat = -3.8 + i * 0.9;
+      coin.active = true;
+      coin.x = pp.x + pfx * d + pfz * lat;
+      coin.z = pp.z + pfz * d - pfx * lat;
+      coin.y = pp.groundY;
+    });
     game.player.heldItem = "missile";
     const events = [];
     game.items.useItem(game.player, game.karts, events);
-    game.player.heldItem = "missile"; // slot still shows the next missile
+    game.player.heldItem = "lightning"; // slot shows the next big item
     game.camera.mode = "close";
     game.camera.snapTo(game.player);
     // Freeze early in the flight: missile large in frame, target just ahead.
