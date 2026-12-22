@@ -34,10 +34,10 @@ export class Particles {
   }
 
   /** Expanding flat ring on the ground (heavy impacts, missile explosions). */
-  shockwave(x, y, z, colorHex, maxRadius = 6) {
+  shockwave(x, y, z, colorHex, maxRadius = 6, life = 0.45) {
     this.spawn({
       kind: "ring", x, y: y + 0.12, z, vx: 0, vy: 0, vz: 0,
-      life: 0.45, age: 0, size: maxRadius, color: rgb(colorHex), spin: 0,
+      life, age: 0, size: maxRadius, color: rgb(colorHex), spin: 0,
     });
   }
 
@@ -67,7 +67,7 @@ export class Particles {
       const t = p.age / p.life;
       if (p.kind === "ring") {
         const r = 0.6 + (p.size - 0.6) * t;
-        ring(out, p.x, p.y, p.z, r * 0.78, r, p.color, 22);
+        ring(out, p.x, p.y, p.z, r * 0.7, r, p.color, 26);
       } else {
         const s = p.kind === "dust" || p.kind === "smoke"
           ? p.size * (1 + t * 1.1)

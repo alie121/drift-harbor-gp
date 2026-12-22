@@ -2,7 +2,7 @@
 // homing missile and oil slick. Pickup odds are weighted by race position so
 // trailing karts get comeback tools.
 import { clamp } from "../engine/math.js";
-import { box, cone, cylinder, disc, rgb } from "../engine/mesh.js";
+import { box, disc, rgb } from "../engine/mesh.js";
 import { applyImpact } from "./collision.js";
 
 export const ITEMS = {
@@ -185,13 +185,24 @@ export class ItemSystem {
       box(out, b.x, b.y + 2.2 + bob, b.z, 0.45, 0.34, 0.45, rgb(0xffffff), b.spin);
     }
     for (const m of this.missiles) {
+      // Horizontal rocket along its heading: white body, red stepped nose,
+      // red cross fins and a two-stage flame, sized to read at thumbnail size.
       const yaw = m.heading;
-      cylinder(out, m.x, m.y, m.z, 0.68, 1.5, rgb(0xf2f2f2), 9);
       const fx = Math.sin(yaw), fz = Math.cos(yaw);
-      cone(out, m.x + fx * 0.55, m.y - 0.55, m.z + fz * 0.55, 0.58, 1.2, rgb(0xe23b30), 9);
-      box(out, m.x - fx * 0.95, m.y, m.z - fz * 0.95, 1.6, 0.16, 0.65, rgb(0xe23b30), yaw);
-      box(out, m.x - fx * 1.7, m.y, m.z - fz * 1.7, 1.05, 1.05, 1.05, rgb(0xffa53e), yaw + time * 9);
-      box(out, m.x - fx * 2.9, m.y, m.z - fz * 2.9, 0.75, 0.75, 0.75, rgb(0xffd23e), yaw - time * 7);
+      const at = (d) => [m.x + fx * d, m.z + fz * d];
+      let [px, pz] = at(0.3);
+      box(out, px, m.y, pz, 1.12, 1.12, 3.6, rgb(0xf2f2f2), yaw);
+      [px, pz] = at(2.35);
+      box(out, px, m.y, pz, 0.74, 0.74, 1.0, rgb(0xe23b30), yaw);
+      [px, pz] = at(3.15);
+      box(out, px, m.y, pz, 0.34, 0.34, 0.75, rgb(0xe23b30), yaw);
+      [px, pz] = at(-1.55);
+      box(out, px, m.y, pz, 0.18, 2.5, 1.05, rgb(0xe23b30), yaw);
+      box(out, px, m.y, pz, 2.6, 0.18, 1.05, rgb(0xe23b30), yaw);
+      [px, pz] = at(-2.45);
+      box(out, px, m.y, pz, 0.78, 0.78, 0.95, rgb(0xffa53e), yaw + time * 9);
+      [px, pz] = at(-3.45);
+      box(out, px, m.y, pz, 0.52, 0.52, 0.8, rgb(0xffd23e), yaw - time * 7);
     }
     for (const s of this.slicks) {
       disc(out, s.x, s.y + 0.17, s.z, 1.9, rgb(0x14181f), 16);

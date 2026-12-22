@@ -106,7 +106,7 @@ export function ring(out, cx, cy, cz, rInner, rOuter, color, sides = 20) {
   for (let i = 0; i < sides; i++) {
     const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
     const p = (a, r) => [cx + Math.sin(a) * r, cy, cz + Math.cos(a) * r];
-    quad(out, p(a0, rInner), p(a1, rInner), p(a1, rOuter), p(a0, rOuter), color);
+    quad(out, p(a0, rInner), p(a0, rOuter), p(a1, rOuter), p(a1, rInner), color);
   }
 }
 

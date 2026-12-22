@@ -63,28 +63,44 @@ export function setupShot(game, name) {
     });
     runCountdown(game);
     const rival = game.karts[1];
-    placeOnTrack(game, game.player, 0.47, -1.4, 38);
-    placeOnTrack(game, rival, 0.47, 1.5, 33);
-    // Rival drifts across the player's line: a heavy-tier closing speed.
-    rival.x += Math.sin(game.player.heading) * 0.6;
-    rival.z += Math.cos(game.player.heading) * 0.6;
-    rival.heading = game.player.heading - 0.68;
-    rival.vx = Math.sin(rival.heading) * 33;
-    rival.vz = Math.cos(rival.heading) * 33;
+    placeOnTrack(game, game.player, 0.47, -0.6, 44);
+    placeOnTrack(game, rival, 0.47, 3.2, 40);
+    // Rival cuts almost square across the player's line at speed: the closing
+    // speed lands in the crash tier (sparks, dust, shockwave, spin-out).
+    rival.x += Math.sin(game.player.heading) * 4.2;
+    rival.z += Math.cos(game.player.heading) * 4.2;
+    rival.heading = game.player.heading - 1.45;
+    rival.vx = Math.sin(rival.heading) * 40;
+    rival.vz = Math.cos(rival.heading) * 40;
+    rival.speed = 40;
     game.player.lap = 2;
     game.player.heldItem = "shield";
     game.camera.mode = "close";
     game.camera.snapTo(game.player);
     const before = game.player.collisions;
     for (let i = 0; i < 40 && game.player.collisions === before; i++) {
-      game.step(STEP, { throttle: 1, steer: 0.12, drift: false });
+      game.step(STEP, { throttle: 1, steer: 0, drift: false });
     }
-    for (let i = 0; i < 2; i++) {
-      game.step(STEP, { throttle: 1, steer: 0.12, drift: false });
+    // Freeze just after contact: karts pushed apart, effects still alive.
+    for (let i = 0; i < 20; i++) {
+      game.step(STEP, { throttle: 1, steer: 0.55, drift: false });
     }
     game.player.position = 2;
-    game.camera.addTrauma(0.35);
-    game.camera.update(game.player, STEP);
+    // Settle into the pushed-apart pose the impact leaves behind, so both
+    // karts read as separate silhouettes around the sparks and ring.
+    const dx = rival.x - game.player.x, dz = rival.z - game.player.z;
+    const dist = Math.hypot(dx, dz) || 1;
+    rival.x += (dx / dist) * 2.1;
+    rival.z += (dz / dist) * 2.1;
+    game.player.x -= (dx / dist) * 1.2;
+    game.player.z -= (dz / dist) * 1.2;
+    // Low three-quarter view of both karts so the separation and the
+    // shockwave ring read clearly.
+    const p = game.player;
+    const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
+    const mx = (p.x + rival.x) / 2, mz = (p.z + rival.z) / 2;
+    game.camera.eye = [mx - fx * 8.5 + fz * 5.5, p.y + 3.6, mz - fz * 8.5 - fx * 5.5];
+    game.camera.target = [mx + fx * 2, p.y + 1.1, mz + fz * 2];
   } else if (name === "items") {
     game.startRace({
       mode: "gp", trackId: "sky", laps: 3, aiCount: 9,
@@ -92,15 +108,15 @@ export function setupShot(game, name) {
     });
     runCountdown(game);
     const target = game.karts[2];
-    placeOnTrack(game, game.player, 0.4, -2.6, 36);
-    placeOnTrack(game, target, 0.4, 0.8, 30);
-    target.x += Math.sin(game.player.heading) * 23;
-    target.z += Math.cos(game.player.heading) * 23;
+    placeOnTrack(game, game.player, 0.4, -3.2, 36);
+    placeOnTrack(game, target, 0.4, 1.6, 30);
+    target.x += Math.sin(game.player.heading) * 16;
+    target.z += Math.cos(game.player.heading) * 16;
     target.position = game.player.position - 1;
-    // Two more rivals in frame, item boxes ahead on the road.
-    placeOnTrack(game, game.karts[3], 0.4, -3.4, 33);
-    game.karts[3].x += Math.sin(game.player.heading) * 12;
-    game.karts[3].z += Math.cos(game.player.heading) * 12;
+    // Another rival in frame on the far side, item boxes ahead on the road.
+    placeOnTrack(game, game.karts[3], 0.4, 3.4, 33);
+    game.karts[3].x += Math.sin(game.player.heading) * 10;
+    game.karts[3].z += Math.cos(game.player.heading) * 10;
     game.player.lap = 2;
     game.player.heldItem = "missile";
     const events = [];
@@ -108,10 +124,17 @@ export function setupShot(game, name) {
     game.player.heldItem = "missile"; // slot still shows the next missile
     game.camera.mode = "close";
     game.camera.snapTo(game.player);
-    for (let i = 0; i < 15; i++) {
+    // Freeze early in the flight: missile large in frame, target just ahead.
+    for (let i = 0; i < 11; i++) {
       game.step(STEP, { throttle: 1, steer: 0, drift: false });
     }
     game.player.position = 3;
+    // Offset chase view so the missile reads in profile against the road
+    // instead of hiding behind the player's kart.
+    const p = game.player;
+    const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
+    game.camera.eye = [p.x - fx * 7.5 + fz * 7, p.y + 3.4, p.z - fz * 7.5 - fx * 7];
+    game.camera.target = [p.x + fx * 8, p.y + 1.2, p.z + fz * 8];
   } else if (name === "finish") {
     game.startRace({
       mode: "gp", trackId: "harbor", laps: 3, aiCount: 9,

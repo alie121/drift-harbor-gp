@@ -181,13 +181,18 @@ export class Game {
           this.hud.flash("GO!", 0.9);
           break;
         case "contact": {
-          const counts = { light: 5, medium: 12, heavy: 24, crash: 38 };
-          this.particles.burst(e.x, e.y, e.z, counts[e.tier], 0xffd23e, 9, 0.55, "spark", 0.17);
+          const counts = { light: 5, medium: 14, heavy: 32, crash: 42 };
+          const sparkSize = { light: 0.17, medium: 0.2, heavy: 0.24, crash: 0.26 }[e.tier];
+          this.particles.burst(e.x, e.y, e.z, counts[e.tier], 0xffd23e, 12, 0.75, "spark", sparkSize);
+          if (e.tier === "heavy" || e.tier === "crash") {
+            this.particles.burst(e.x, e.y, e.z, 14, 0xff8c1a, 9, 0.7, "spark", 0.21);
+          }
           if (e.tier !== "light") {
-            this.particles.burst(e.x, e.y - 0.3, e.z, 8, 0xd8c9a8, 5, 0.7, "dust", 0.4);
+            this.particles.burst(e.x, e.y - 0.3, e.z, 12, 0xd8c9a8, 5, 0.85, "dust", 0.45);
           }
           if (e.tier === "heavy" || e.tier === "crash") {
-            this.particles.shockwave(e.x, Math.max(e.a.y, e.b.y), e.z, 0xffffff, e.tier === "crash" ? 8 : 5.5);
+            this.particles.shockwave(e.x, Math.max(e.a.y, e.b.y), e.z, 0xffd23e, e.tier === "crash" ? 10 : 7.5, 0.75);
+            this.particles.shockwave(e.x, Math.max(e.a.y, e.b.y), e.z, 0xffffff, e.tier === "crash" ? 6.5 : 5, 0.6);
           }
           if (mine) {
             this.audio.collision(e.tier);
