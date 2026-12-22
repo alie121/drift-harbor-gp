@@ -23,6 +23,7 @@ const TIER_EFFECT = {
  */
 export function applyImpact(kart, tier, events, source = "kart") {
   const fx = TIER_EFFECT[tier];
+  if (kart.starTimer > 0) return "starred"; // star power shrugs off every hit
   if (kart.shieldTimer > 0 && tier !== "light") {
     kart.shieldTimer = 0;
     kart.invulnTimer = Math.max(kart.invulnTimer, 1.0);
@@ -91,6 +92,19 @@ export class CollisionSystem {
         a.collisions++;
         b.collisions++;
         const midX = (a.x + b.x) / 2, midZ = (a.z + b.z) / 2;
+        // Star ram: a star-powered kart sends the rival spinning, untouched.
+        const aStar = a.starTimer > 0, bStar = b.starTimer > 0;
+        if (aStar !== bStar) {
+          const starKart = aStar ? a : b;
+          const victim = aStar ? b : a;
+          events.push({ type: "contact", a, b, tier: "heavy", x: midX,
+            y: Math.max(a.y, b.y) + 0.8, z: midZ, relSpeed });
+          applyImpact(victim, "heavy", events, starKart);
+          victim.battlePoints = Math.max(0, victim.battlePoints - 1);
+          events.push({ type: "starHit", kart: victim, owner: starKart,
+            x: midX, y: Math.max(a.y, b.y) + 1, z: midZ });
+          continue;
+        }
         events.push({ type: "contact", a, b, tier, x: midX, y: Math.max(a.y, b.y) + 0.8, z: midZ, relSpeed });
         applyImpact(a, tier, events, b);
         applyImpact(b, tier, events, a);

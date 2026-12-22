@@ -1,7 +1,9 @@
 // physics.js — arcade kart motion: throttle, smoothed steering, drift with
 // mini-boost tiers, grip model, off-road slowdown, boost pads, jump air time.
 import { clamp, wrapAngle } from "../engine/math.js";
-import { box, ball, wheel, disc, rgb, shade } from "../engine/mesh.js";
+import {
+  box, ball, wheel, tube, torus, wedge, ellipse, star, rgb, shade,
+} from "../engine/mesh.js";
 
 export const KART_TYPES = {
   light:    { name: "Light",    weight: 0.8, accel: 34, topSpeed: 43, handling: 1.18, grip: 7.5 },
@@ -48,6 +50,11 @@ export class Kart {
     this.boostTimer = 0;
     this.boostPower = 0;
     this.shieldTimer = 0;
+    this.starTimer = 0;      // star power: invincible, faster, rams rivals
+    this.shrinkTimer = 0;    // lightning: small and slow
+    this.magnetTimer = 0;    // coin magnet
+    this.coins = 0;
+    this.braking = false;
     this.stunTimer = 0;
     this.spinTimer = 0;
     this.invulnTimer = 0;
@@ -86,6 +93,9 @@ export class Kart {
     const type = this.type;
     this.boostTimer = Math.max(0, this.boostTimer - dt);
     this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+    this.starTimer = Math.max(0, this.starTimer - dt);
+    this.shrinkTimer = Math.max(0, this.shrinkTimer - dt);
+    this.magnetTimer = Math.max(0, this.magnetTimer - dt);
     this.stunTimer = Math.max(0, this.stunTimer - dt);
     this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     this.ramCooldown = Math.max(0, this.ramCooldown - dt);
@@ -135,17 +145,23 @@ export class Kart {
       this.heading = wrapAngle(this.heading + this.steer * turnRate * dt * Math.sign(fSpeed || 1));
     }
 
-    // Throttle / brake / reverse.
+    // Throttle / brake / reverse. Star power adds pace and ignores the rough
+    // stuff; lightning shrink caps speed hard until it wears off.
     const boosting = this.boostTimer > 0;
-    let topSpeed = type.topSpeed + (boosting ? this.boostPower : 0);
-    if (this.offroad) topSpeed = Math.min(topSpeed, 21);
-    if (rough) topSpeed = Math.min(topSpeed, 27);
+    const star = this.starTimer > 0;
+    let topSpeed = type.topSpeed + (boosting ? this.boostPower : 0) + (star ? 9 : 0);
+    if (this.shrinkTimer > 0) topSpeed = Math.min(topSpeed, type.topSpeed * 0.6);
+    if (this.offroad && !star) topSpeed = Math.min(topSpeed, 21);
+    if (rough && !star) topSpeed = Math.min(topSpeed, 27);
+    this.braking = input.throttle < 0 && fSpeed > 1.5 && !this.stunned;
     if (this.stunned) {
       fSpeed -= fSpeed * Math.min(1, 2.6 * dt);
     } else if (input.throttle > 0) {
       const headroom = clamp(1 - fSpeed / (topSpeed * 1.12), 0, 1);
-      fSpeed += type.accel * input.throttle * (0.35 + 0.65 * headroom) * dt;
+      const accel = type.accel * (this.shrinkTimer > 0 ? 0.62 : star ? 1.25 : 1);
+      fSpeed += accel * input.throttle * (0.35 + 0.65 * headroom) * dt;
       if (boosting) fSpeed += 26 * dt;
+      if (star) fSpeed += 14 * dt;
     } else if (input.throttle < 0) {
       if (fSpeed > 1.5) fSpeed -= 42 * dt;            // brake
       else fSpeed = Math.max(fSpeed - 16 * dt, -13);  // reverse
@@ -223,7 +239,12 @@ export class Kart {
     this.boostPower = Math.max(this.boostPower, Math.min(power, 24));
   }
 
-  /** Draw the kart and driver; pass alphaPass=true to draw only the shield bubble. */
+  /**
+   * Draw the kart and driver: layered bodywork, spoked wheels that steer and
+   * spin, suited driver with arms on a turning wheel, exhaust flames, brake
+   * lights, star-power rainbow and lightning shrink. alphaPass draws only
+   * the shield bubble.
+   */
   draw(out, time, alphaPass = false) {
     if (alphaPass) {
       if (this.shieldTimer > 0) {
@@ -232,64 +253,152 @@ export class Kart {
       return;
     }
     const yaw = this.heading;
+    const shrink = this.shrinkTimer > 0 ? 0.62 : 1;
+    const S = shrink;
+    const starOn = this.starTimer > 0;
+    // Star power cycles the bodywork through bright rainbow paint.
+    const rainbow = [0xff5d5d, 0xffa53e, 0xffd23e, 0x4ecb71, 0x3e9bff, 0x9b7bff];
+    const body = starOn
+      ? rgb(rainbow[Math.floor(time * 9 + this.id) % rainbow.length])
+      : this.color;
     const wob = Math.sin(time * 26) * 0.16 * this.wobble;
-    const lean = -this.steer * 0.09 + wob;
-    const y = this.y;
+    const lean = -this.steer * 0.1 + wob;
+    const speedF = clamp(Math.abs(this.speed) / 46, 0, 1);
+    const bob = Math.sin(time * 11 + this.id * 1.7) * 0.035 * (0.3 + speedF);
+    const y = this.y + bob * S;
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
     const at = (fwd, side, up) => [
-      this.x + fx * fwd + fz * side, y + up, this.z + fz * fwd - fx * side,
+      this.x + (fx * fwd + fz * side) * S,
+      y + up * S,
+      this.z + (fz * fwd - fx * side) * S,
     ];
-    // Blob shadow.
-    disc(out, this.x, this.groundY + 0.16, this.z, 1.75, rgb(0x0a1420), 14);
-    // Chassis: nose, body, seat back, spoiler, side pods.
-    let p = at(0.95, 0, 0.52);
-    box(out, p[0], p[1], p[2], 1.35, 0.5, 1.5, this.color, yaw, 0, lean);
-    p = at(-0.25, 0, 0.62);
-    box(out, p[0], p[1], p[2], 1.7, 0.62, 1.9, this.color, yaw, 0, lean);
-    p = at(0, 0, 0.34);
-    box(out, p[0], p[1], p[2], 1.85, 0.3, 3.1, shade(this.color, 0.72), yaw, 0, lean);
+    const B = (fwd, side, up, sx, sy, sz, color, pitch = 0, roll = lean, dyaw = 0) => {
+      const p = at(fwd, side, up);
+      box(out, p[0], p[1], p[2], sx * S, sy * S, sz * S, color, yaw + dyaw, pitch, roll);
+    };
+    // Soft two-layer blob shadow, stretched along the kart.
+    ellipse(out, this.x, this.groundY + 0.14, this.z, 1.55 * S, 2.15 * S,
+      rgb(0x24382e), yaw);
+    ellipse(out, this.x, this.groundY + 0.17, this.z, 1.15 * S, 1.7 * S,
+      rgb(0x0a1420), yaw);
+
+    // --- Bodywork: floor pan, tapered nose, front wing, sidepods, engine.
+    B(0, 0, 0.3, 1.95, 0.22, 3.35, rgb(0x22262e));                    // floor pan
+    B(0.05, 0, 0.48, 1.72, 0.34, 2.9, shade(body, 0.8));              // undertray
+    let p = at(1.28, 0, 0.42);
+    wedge(out, p[0], p[1] - 0.28 * S, p[2], 1.25 * S, 0.62 * S, 1.55 * S,
+      body, yaw);                                                     // sloping nose
+    B(1.72, 0, 0.34, 0.72, 0.3, 0.62, shade(body, 1.16));             // nose tip
+    B(1.86, 0, 0.22, 2.15, 0.13, 0.55, rgb(0x22262e), 0.1);           // front wing
     for (const side of [-1, 1]) {
-      p = at(-0.1, side * 0.95, 0.55);
-      box(out, p[0], p[1], p[2], 0.42, 0.5, 1.7, shade(this.color, 1.14), yaw, 0, lean);
+      B(1.86, side * 1.02, 0.36, 0.12, 0.42, 0.55, body);             // wing endplates
+      B(1.55, side * 0.52, 0.52, 0.34, 0.2, 0.3, rgb(0xfff3b0));      // headlights
+      // Sidepods with dark intakes and a bright stripe.
+      B(-0.15, side * 0.98, 0.58, 0.46, 0.56, 1.85, shade(body, 1.1));
+      B(0.62, side * 0.99, 0.6, 0.4, 0.4, 0.34, rgb(0x14181f));
+      B(-0.15, side * 1.22, 0.78, 0.05, 0.16, 1.7, rgb(0xf8f8f8));
+      // Mirrors on stalks.
+      tube(out, at(0.55, side * 0.72, 1.02), at(0.68, side * 1.02, 1.22),
+        0.045 * S, rgb(0x22262e), 5);
+      B(0.68, side * 1.06, 1.24, 0.1, 0.24, 0.34, body);
     }
-    p = at(-1.35, 0, 1.18);
-    box(out, p[0], p[1], p[2], 1.9, 0.16, 0.62, shade(this.color, 0.85), yaw, -0.16, lean);
+    B(0.35, 0, 0.78, 1.28, 0.42, 1.35, body);                         // cockpit tub
+    B(-0.78, 0, 0.92, 1.25, 0.62, 1.05, shade(body, 0.92), -0.1);     // engine cover
+    B(-0.78, 0, 1.28, 0.72, 0.14, 0.8, rgb(0x22262e), -0.1);          // engine vent
+    // Racing stripe nose to tail.
+    B(0.9, 0, 0.86, 0.42, 0.1, 1.5, rgb(0xf8f8f8), -0.18);
+    B(-0.85, 0, 1.26, 0.42, 0.1, 0.95, rgb(0xf8f8f8), -0.1);
+    // Seat with headrest.
+    B(-0.42, 0, 0.82, 0.95, 0.72, 0.3, rgb(0x2b2f36), 0.16);
+    B(-0.55, 0, 1.42, 0.72, 0.55, 0.24, rgb(0x2b2f36), 0.16);
+    B(-0.55, 0, 1.42, 0.5, 0.34, 0.27, shade(body, 1.05), 0.16);
+    // Roll bar arch behind the driver.
+    tube(out, at(-0.72, -0.62, 0.85), at(-0.82, -0.55, 1.95), 0.09 * S, rgb(0x22262e), 6);
+    tube(out, at(-0.72, 0.62, 0.85), at(-0.82, 0.55, 1.95), 0.09 * S, rgb(0x22262e), 6);
+    tube(out, at(-0.82, -0.55, 1.95), at(-0.82, 0.55, 1.95), 0.09 * S, rgb(0x22262e), 6);
+    // Rear spoiler on twin mounts with endplates.
     for (const side of [-1, 1]) {
-      p = at(-1.3, side * 0.7, 0.85);
-      box(out, p[0], p[1], p[2], 0.16, 0.62, 0.3, rgb(0x22262e), yaw);
+      B(-1.42, side * 0.68, 1.02, 0.16, 0.72, 0.34, rgb(0x22262e));
+      B(-1.52, side * 1.02, 1.42, 0.1, 0.52, 0.78, body, -0.14);
     }
-    // Exhausts glow while boosting.
+    B(-1.52, 0, 1.46, 2.15, 0.14, 0.72, shade(body, 0.88), -0.14);
+    B(-1.52, 0, 1.56, 2.15, 0.07, 0.3, rgb(0xf8f8f8), -0.14);
+    // Rear bumper, brake lights (bright while braking), exhausts + flames.
+    B(-1.62, 0, 0.5, 1.9, 0.42, 0.3, shade(body, 0.78));
     for (const side of [-1, 1]) {
-      p = at(-1.55, side * 0.42, 0.55);
-      box(out, p[0], p[1], p[2], 0.3, 0.3, 0.5,
-        this.boostTimer > 0 ? rgb(0xffa53e) : rgb(0x3a4048), yaw);
+      B(-1.79, side * 0.62, 0.62, 0.42, 0.2, 0.08,
+        this.braking ? rgb(0xff2a1a) : rgb(0x7a1610), 0, 0);
+      p = at(-1.78, side * 0.3, 0.38);
+      tube(out, at(-1.45, side * 0.3, 0.38), p, 0.13 * S, rgb(0x8a939e), 7);
+      if (this.boostTimer > 0 || starOn) {
+        const flick = 0.85 + Math.sin(time * 41 + side * 2 + this.id) * 0.3;
+        B(-2.15, side * 0.3, 0.38, 0.34, 0.34, 0.85 * flick, rgb(0xff8c1a), 0, 0);
+        B(-2.62, side * 0.3, 0.38, 0.2, 0.2, 0.7 * flick, rgb(0xffd23e), 0, 0);
+        B(-2.98, side * 0.3, 0.38, 0.11, 0.11, 0.5 * flick, rgb(0x54c8ff), 0, 0);
+      }
     }
-    // Wheels: front pair steers.
-    const wheelYaw = yaw + this.steer * 0.42;
-    for (const [fwd, side, wy] of [[1.05, -0.98, wheelYaw], [1.05, 0.98, wheelYaw],
-                                   [-1.05, -1.02, yaw], [-1.05, 1.02, yaw]]) {
-      p = at(fwd, side, 0.44);
-      wheel(out, p[0], p[1], p[2], 0.44, 0.38, rgb(0x1b1e24), rgb(0xd8dee8), wy, this.wheelSpin);
+
+    // --- Wheels: bigger rears, fronts steer, all spin with spokes.
+    const wheelYaw = yaw + this.steer * 0.45;
+    const wheelDefs = [
+      [1.12, -1.02, 0.46, 0.4, wheelYaw], [1.12, 1.02, 0.46, 0.4, wheelYaw],
+      [-1.12, -1.06, 0.54, 0.48, yaw], [-1.12, 1.06, 0.54, 0.48, yaw],
+    ];
+    for (const [fwd, side, r, w, wy] of wheelDefs) {
+      p = at(fwd, side, r);
+      // Suspension arm to the chassis.
+      tube(out, at(fwd * 0.82, side * 0.55, r + 0.22), p, 0.07 * S, rgb(0x22262e), 5);
+      wheel(out, p[0], p[1], p[2], r * S, w * S, rgb(0x1b1e24),
+        starOn ? rgb(0xffd23e) : rgb(0xd8dee8), wy, this.wheelSpin);
+      // Mudguard lip over each wheel.
+      B(fwd, side, r * 2 + 0.1, w + 0.22, 0.12, r * 1.7, shade(body, 1.05),
+        0, lean, wy - yaw);
     }
-    // Driver: suit torso, arms to the wheel, helmet with visor.
-    p = at(-0.35, 0, 1.12);
-    box(out, p[0], p[1], p[2], 0.78, 0.85, 0.55, this.suit, yaw, 0.1, lean);
+
+    // --- Driver: legs, suited torso with stripe, arms to a turning wheel.
+    const suit = starOn ? rgb(0xffd23e) : this.suit;
     for (const side of [-1, 1]) {
-      p = at(0.12, side * 0.42, 1.18);
-      box(out, p[0], p[1], p[2], 0.24, 0.24, 0.85, this.suit, yaw + side * 0.22, 0.25);
+      tube(out, at(-0.18, side * 0.3, 0.92), at(0.52, side * 0.34, 0.72),
+        0.17 * S, shade(suit, 0.85), 6);                              // legs
+      B(0.66, side * 0.34, 0.68, 0.26, 0.18, 0.42, rgb(0x22262e));    // boots
     }
-    p = at(0.42, 0, 1.16);
-    box(out, p[0], p[1], p[2], 0.72, 0.1, 0.14, rgb(0x22262e), yaw + this.steer * 0.5, 0.5);
-    p = at(-0.38, 0, 1.78);
-    ball(out, p[0], p[1], p[2], 0.46, this.color, 6, 10);
-    p = at(-0.05, 0, 1.8);
-    box(out, p[0], p[1], p[2], 0.66, 0.3, 0.4, rgb(0x16222e), yaw, 0, lean);
+    const torsoBob = Math.sin(time * 9 + this.id * 2.3) * 0.03 * (0.4 + speedF);
+    B(-0.32, 0, 1.22 + torsoBob, 0.82, 0.88, 0.58, suit, 0.12);
+    B(-0.18, 0, 1.3 + torsoBob, 0.5, 0.62, 0.14, rgb(0xf8f8f8), 0.12); // chest stripe
+    B(-0.3, 0, 0.92, 0.86, 0.18, 0.6, rgb(0x22262e), 0.12);            // belt
+    const wheelC = at(0.48, 0, 1.24 + torsoBob);
+    for (const side of [-1, 1]) {
+      const shoulder = at(-0.22, side * 0.46, 1.48 + torsoBob);
+      const elbow = at(0.14, side * 0.58, 1.14 + torsoBob);
+      const hand = at(0.48, side * 0.34, 1.3 + torsoBob);
+      tube(out, shoulder, elbow, 0.15 * S, suit, 6);
+      tube(out, elbow, hand, 0.13 * S, shade(suit, 0.9), 6);
+      ball(out, hand[0], hand[1], hand[2], 0.16 * S, rgb(0x22262e), 5, 7); // glove
+    }
+    // Steering column + torus wheel that turns with the steer input.
+    tube(out, at(0.72, 0, 0.92), wheelC, 0.07 * S, rgb(0x22262e), 5);
+    torus(out, wheelC[0], wheelC[1], wheelC[2], 0.37 * S, 0.07 * S,
+      rgb(0x22262e), yaw + this.steer * 0.55, 1.05, 12);
+    B(0.48, 0, 1.24 + torsoBob, 0.2, 0.2, 0.12, body, 0.5, 0, this.steer * 0.55);
+    // Helmet: shell, centre stripe, dark visor, chin bar.
+    const headBob = Math.sin(time * 7.5 + this.id * 3.1) * 0.035 * (0.4 + speedF);
+    p = at(-0.36, 0, 1.92 + headBob);
+    ball(out, p[0], p[1], p[2], 0.47 * S, body, 7, 11);
+    B(-0.36, 0, 2.32 + headBob, 0.24, 0.14, 0.78, rgb(0xf8f8f8), 0, lean);
+    B(-0.02, 0, 1.96 + headBob, 0.7, 0.3, 0.42, rgb(0x101c28), 0, lean); // visor
+    B(0.02, 0, 1.68 + headBob, 0.62, 0.24, 0.36, shade(body, 0.85), 0, lean);
+    // Star badge floating over a star-powered kart.
+    if (starOn) {
+      p = at(0, 0, 3.05 + Math.sin(time * 6) * 0.14);
+      star(out, p[0], p[1], p[2], 0.52, 0.22, rgb(0xffd23e), yaw, time * 3.2);
+    }
     // Dizzy stars while spinning.
     if (this.spinTimer > 0) {
       for (let i = 0; i < 3; i++) {
         const a = time * 7 + (i / 3) * Math.PI * 2;
-        box(out, this.x + Math.sin(a) * 0.85, y + 2.55 + Math.sin(time * 9 + i) * 0.12,
-          this.z + Math.cos(a) * 0.85, 0.3, 0.3, 0.3, rgb(0xffd23e), a, a);
+        const sp = [this.x + Math.sin(a) * 0.9, y + 2.7 * S + Math.sin(time * 9 + i) * 0.12,
+          this.z + Math.cos(a) * 0.9];
+        star(out, sp[0], sp[1], sp[2], 0.3, 0.14, rgb(0xffd23e), a, a * 2);
       }
     }
   }

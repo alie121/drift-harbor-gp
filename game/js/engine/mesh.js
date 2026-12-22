@@ -67,17 +67,177 @@ export function cylinder(out, cx, cy, cz, radius, height, color, sides = 10) {
   }
 }
 
-/** Wheel: a short cylinder whose axle points along local X, rotated by yaw. */
+/** Wheel: treaded tyre, dark sidewalls, spoked hub that visibly spins. */
 export function wheel(out, cx, cy, cz, radius, width, color, hubColor, yaw, spin = 0) {
-  const sides = 12;
+  const sides = 14;
   const P = (px, py, pz) => place([px, py, pz], cx, cy, cz, yaw, 0, 0);
+  const sidewall = shade(color, 0.72);
   for (let i = 0; i < sides; i++) {
     const a0 = spin + (i / sides) * Math.PI * 2, a1 = spin + ((i + 1) / sides) * Math.PI * 2;
-    const q = (a, x) => P(x, Math.sin(a) * radius, Math.cos(a) * radius);
+    const q = (a, x, r = radius) => P(x, Math.sin(a) * r, Math.cos(a) * r);
+    // Tread band with alternating blocks so rotation reads at speed.
     quad(out, q(a0, -width / 2), q(a1, -width / 2), q(a1, width / 2), q(a0, width / 2),
-      shade(color, i % 2 ? 0.9 : 1.05));
-    tri(out, P(width / 2, 0, 0), q(a0, width / 2), q(a1, width / 2), hubColor);
-    tri(out, P(-width / 2, 0, 0), q(a1, -width / 2), q(a0, -width / 2), hubColor);
+      shade(color, i % 2 ? 0.82 : 1.18));
+    // Sidewalls slope in to the rim.
+    quad(out, q(a0, width / 2), q(a1, width / 2), q(a1, width / 2 + 0.03, radius * 0.62),
+      q(a0, width / 2 + 0.03, radius * 0.62), sidewall);
+    quad(out, q(a1, -width / 2), q(a0, -width / 2), q(a0, -width / 2 - 0.03, radius * 0.62),
+      q(a1, -width / 2 - 0.03, radius * 0.62), sidewall);
+    tri(out, P(width / 2 + 0.03, 0, 0), q(a0, width / 2 + 0.03, radius * 0.62),
+      q(a1, width / 2 + 0.03, radius * 0.62), shade(hubColor, 0.55));
+    tri(out, P(-width / 2 - 0.03, 0, 0), q(a1, -width / 2 - 0.03, radius * 0.62),
+      q(a0, -width / 2 - 0.03, radius * 0.62), shade(hubColor, 0.55));
+  }
+  // Three bright spokes per face, turning with the wheel.
+  for (const face of [1, -1]) {
+    const x = face * (width / 2 + 0.055);
+    for (let s = 0; s < 3; s++) {
+      const a = spin + (s / 3) * Math.PI * 2;
+      const dirY = Math.sin(a), dirZ = Math.cos(a);
+      const perY = Math.cos(a), perZ = -Math.sin(a);
+      const w = radius * 0.16;
+      quad(out,
+        P(x, perY * w, perZ * w),
+        P(x, dirY * radius * 0.6 + perY * w, dirZ * radius * 0.6 + perZ * w),
+        P(x, dirY * radius * 0.6 - perY * w, dirZ * radius * 0.6 - perZ * w),
+        P(x, -perY * w, -perZ * w), hubColor);
+    }
+    // Centre cap.
+    const cap = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      cap.push(P(x + face * 0.02, Math.sin(a) * radius * 0.2, Math.cos(a) * radius * 0.2));
+    }
+    for (let i = 0; i < 8; i++) {
+      tri(out, P(x + face * 0.02, 0, 0), cap[i], cap[(i + 1) % 8], shade(hubColor, 1.15));
+    }
+  }
+}
+
+/** Tube between two points (arms, roll bars, crane booms, flag poles). */
+export function tube(out, a, b, radius, color, sides = 7) {
+  const axis = v3.norm(v3.sub(b, a));
+  const helper = Math.abs(axis[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+  const u = v3.norm(v3.cross(axis, helper));
+  const v = v3.cross(axis, u);
+  const ring = (c) => {
+    const pts = [];
+    for (let i = 0; i < sides; i++) {
+      const t = (i / sides) * Math.PI * 2;
+      pts.push([
+        c[0] + (u[0] * Math.cos(t) + v[0] * Math.sin(t)) * radius,
+        c[1] + (u[1] * Math.cos(t) + v[1] * Math.sin(t)) * radius,
+        c[2] + (u[2] * Math.cos(t) + v[2] * Math.sin(t)) * radius,
+      ]);
+    }
+    return pts;
+  };
+  const ra = ring(a), rb = ring(b);
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    quad(out, ra[i], rb[i], rb[j], ra[j], shade(color, i % 2 ? 0.92 : 1.05));
+  }
+}
+
+/** Ellipsoid (clouds, canopies, balloons, hulls) with yaw. */
+export function ellipsoid(out, cx, cy, cz, rx, ry, rz, color, yaw = 0, bands = 6, sides = 10) {
+  const pt = (lat, lon) => {
+    const lx = Math.cos(lat) * Math.sin(lon) * rx;
+    const ly = Math.sin(lat) * ry;
+    const lz = Math.cos(lat) * Math.cos(lon) * rz;
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    return [cx + lx * c + lz * s, cy + ly, cz - lx * s + lz * c];
+  };
+  for (let b = 0; b < bands; b++) {
+    const lat0 = -Math.PI / 2 + (b / bands) * Math.PI;
+    const lat1 = -Math.PI / 2 + ((b + 1) / bands) * Math.PI;
+    for (let i = 0; i < sides; i++) {
+      const lon0 = (i / sides) * Math.PI * 2, lon1 = ((i + 1) / sides) * Math.PI * 2;
+      quad(out, pt(lat0, lon0), pt(lat1, lon0), pt(lat1, lon1), pt(lat0, lon1),
+        shade(color, b % 2 ? 0.95 : 1.05));
+    }
+  }
+}
+
+/** Wedge ramp: full height at back (-Z), sloping to the ground at front (+Z). */
+export function wedge(out, cx, cy, cz, sx, sy, sz, color, yaw = 0) {
+  const x = sx / 2, z = sz / 2;
+  const P = (px, py, pz) => place([px, py, pz], cx, cy, cz, yaw, 0, 0);
+  quad(out, P(-x, sy, -z), P(x, sy, -z), P(x, 0, z), P(-x, 0, z), shade(color, 1.1)); // slope
+  quad(out, P(x, 0, -z), P(-x, 0, -z), P(-x, sy, -z), P(x, sy, -z), shade(color, 0.8)); // back
+  tri(out, P(-x, 0, -z), P(-x, 0, z), P(-x, sy, -z), shade(color, 0.9));
+  tri(out, P(x, 0, z), P(x, 0, -z), P(x, sy, -z), shade(color, 0.95));
+  quad(out, P(-x, 0, z), P(x, 0, z), P(x, 0, -z), P(-x, 0, -z), shade(color, 0.7));
+}
+
+/** Flat ellipse on the ground (soft blob shadows). */
+export function ellipse(out, cx, cy, cz, rx, rz, color, yaw = 0, sides = 16) {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const pt = (a) => {
+    const lx = Math.sin(a) * rx, lz = Math.cos(a) * rz;
+    return [cx + lx * c + lz * s, cy, cz - lx * s + lz * c];
+  };
+  for (let i = 0; i < sides; i++) {
+    const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
+    tri(out, [cx, cy, cz], pt(a1), pt(a0), color);
+  }
+}
+
+/** Upright spinning coin: gold disc with a bright rim and star centre. */
+export function coin(out, cx, cy, cz, radius, spin, color, rimColor) {
+  const sides = 14, thick = radius * 0.22;
+  const fx = Math.sin(spin), fz = Math.cos(spin);       // face normal
+  const rx = fz, rz = -fx;                              // in-plane right
+  const pt = (a, d, r = radius) => [
+    cx + rx * Math.sin(a) * r + fx * d,
+    cy + Math.cos(a) * r,
+    cz + rz * Math.sin(a) * r + fz * d,
+  ];
+  for (let i = 0; i < sides; i++) {
+    const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
+    quad(out, pt(a0, -thick), pt(a1, -thick), pt(a1, thick), pt(a0, thick),
+      shade(rimColor, i % 2 ? 0.9 : 1.1));
+    tri(out, [cx + fx * thick, cy, cz + fz * thick], pt(a0, thick), pt(a1, thick), color);
+    tri(out, [cx - fx * thick, cy, cz - fz * thick], pt(a1, -thick), pt(a0, -thick),
+      shade(color, 0.92));
+  }
+  // Raised inner ring on both faces.
+  for (const d of [thick + 0.012, -thick - 0.012]) {
+    for (let i = 0; i < sides; i++) {
+      const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
+      quad(out, pt(a0, d, radius * 0.62), pt(a1, d, radius * 0.62),
+        pt(a1, d, radius * 0.8), pt(a0, d, radius * 0.8), rimColor);
+    }
+  }
+}
+
+/** Five-point star prism facing local +Z (star power, decorations). */
+export function star(out, cx, cy, cz, radius, depth, color, yaw = 0, roll = 0) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = roll + (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 ? radius * 0.48 : radius;
+    pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+  }
+  const P = (p, d) => place([p[0], p[1], d], cx, cy, cz, yaw, 0, 0);
+  for (let i = 0; i < 10; i++) {
+    const j = (i + 1) % 10;
+    tri(out, P([0, 0], depth / 2), P(pts[i], depth / 2), P(pts[j], depth / 2),
+      shade(color, 1.12));
+    tri(out, P([0, 0], -depth / 2), P(pts[j], -depth / 2), P(pts[i], -depth / 2),
+      shade(color, 0.9));
+    quad(out, P(pts[i], -depth / 2), P(pts[j], -depth / 2), P(pts[j], depth / 2),
+      P(pts[i], depth / 2), color);
+  }
+}
+
+/** Torus ring of tube segments (steering wheel, life rings). */
+export function torus(out, cx, cy, cz, radius, tubeR, color, yaw = 0, pitch = 0, segs = 12) {
+  const ringPt = (a) => place(
+    [Math.cos(a) * radius, Math.sin(a) * radius, 0], cx, cy, cz, yaw, pitch, 0);
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    tube(out, ringPt(a0), ringPt(a1), tubeR, shade(color, i % 2 ? 0.94 : 1.05), 6);
   }
 }
 
