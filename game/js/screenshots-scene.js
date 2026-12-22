@@ -69,6 +69,9 @@ export function setupShot(game, name) {
     });
     const shielded = game.karts[2];
     shielded.shieldTimer = 9;
+    // Close chase view: the player kart and the nearest rivals fill the frame
+    // as large, separated silhouettes for the cover.
+    game.camera.mode = "close";
     game.camera.snapTo(game.player);
     for (let i = 0; i < 20; i++) game.camera.update(game.player, STEP);
   } else if (name === "collision") {
@@ -141,8 +144,8 @@ export function setupShot(game, name) {
     const pp = game.player;
     const pfx = Math.sin(pp.heading), pfz = Math.cos(pp.heading);
     game.trackObj.coins.slice(0, 6).forEach((coin, i) => {
-      const d = 12 + i * 3.6;
-      const lat = -3.8 + i * 0.9;
+      const d = 16 + i * 3.6;
+      const lat = -7.6 + i * 0.7;
       coin.active = true;
       coin.x = pp.x + pfx * d + pfz * lat;
       coin.z = pp.z + pfz * d - pfx * lat;

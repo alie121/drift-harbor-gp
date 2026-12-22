@@ -15,7 +15,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2038;
   text-shadow: 0 3px 0 rgba(0,0,0,.45); }
 #hud-timer { position: absolute; top: 74px; right: 28px; font-size: 21px; font-weight: 700;
   opacity: .92; text-shadow: 0 2px 0 rgba(0,0,0,.5); text-align: right; }
-#hud-speed { position: absolute; left: 26px; bottom: 22px; font-size: 30px; font-weight: 900;
+#hud-speed { position: absolute; left: 22px; bottom: 20px; font-size: 30px; font-weight: 900;
+  background: rgba(8,24,44,.82); border: 3px solid rgba(255,255,255,.55);
+  border-radius: 16px; padding: 8px 18px; min-width: 168px; text-align: center;
   text-shadow: 0 3px 0 rgba(0,0,0,.45); }
 #hud-item { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
   width: 92px; height: 92px; border-radius: 18px; background: rgba(8,24,44,.72);
@@ -58,15 +60,16 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2038;
 .menu-note b { color: #ffd23e; }
 .panel h2 { font-size: 42px; font-weight: 900; letter-spacing: 1px; color: #ffd23e;
   text-shadow: 0 3px 0 rgba(0,0,0,.45); margin-bottom: 16px; }
-.results-table { margin: 4px auto 8px; border-collapse: collapse; font-size: 19px; font-weight: 700; }
-.panel.results { padding: 18px 40px; max-height: 96vh; }
+.results-table { margin: 2px auto 6px; border-collapse: collapse; font-size: 17px; font-weight: 700; }
+.panel.results { padding: 12px 36px 28px; max-height: 96vh; }
+.panel.results .menu-list { margin: 12px 0 6px; }
 .panel.results .menu-btn { padding: 9px 18px; font-size: 21px; }
 .panel.results h2 { font-size: 30px; margin: 8px 0 4px; }
-.results-table td { padding: 2.5px 16px; text-align: left; }
+.results-table td { padding: 1.5px 16px; text-align: left; }
 .results-table td.pos { text-align: right; color: #ffd23e; font-weight: 900; }
 .results-table td.pts { text-align: right; color: #9fe8ff; }
 .results-table tr.me td { background: rgba(255,210,62,.22); border-radius: 8px; }
-.big-finish { font-size: 56px; font-weight: 900; color: #ffd23e; letter-spacing: 2px;
+.big-finish { font-size: 46px; font-weight: 900; color: #ffd23e; letter-spacing: 2px;
   text-shadow: 0 5px 0 rgba(0,0,0,.5); }
 .kart-cards { display: flex; gap: 14px; justify-content: center; margin-bottom: 16px; }
 .kart-card { pointer-events: auto; cursor: pointer; width: 220px; padding: 16px 12px;
