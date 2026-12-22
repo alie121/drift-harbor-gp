@@ -102,7 +102,16 @@ node main.ts
 
 Screenshots in `screenshots/` are real renders of the game's own code,
 captured from the deterministic scenes in `game/js/screenshots-scene.js`
-(`?shot=cover|collision|items|finish`, fixed seeds).
+(`?shot=cover|collision|items|finish`, fixed seeds). The finish shot is a
+**staged result**: a scripted completed race (player 1st, total 0:57.2,
+best lap 0:18.4 over 3 laps, 7 collisions) frozen for the camera, not a
+playtest outcome — the recorded playtest below finished 9th with an 18.3 s
+best lap. Cover, collision and items
+shots are likewise staged moments (player 3rd / crash tier / missile in
+flight with a second missile in the slot) driven through the real
+simulation. `node tools/shot-check.mjs` recaptures all four in headless
+Chrome and checks HUD overlap, panel contrast, kart box sizes and file
+caps, writing `reports/shot-check.txt`.
 
 ## Rules relied on
 
@@ -138,7 +147,8 @@ game/js/effects.js       event effects, particles, ambient life
 game/js/save.js          localStorage persistence
 game/js/main.js          boot, fixed-step loop, rendering
 serve.ts                 local static server for game/ (Node, no deps)
-reports/                 outline, kit check output, playtest record
+reports/                 outline, kit check + shot-check output, playtest record
+tools/shot-check.mjs     headless-Chrome screenshot capture + objective checks
 game/js/screenshots-scene.js  deterministic screenshot scenes
 screenshots/             01-cover, 02-collision, 03-items, 04-finish
 ```
