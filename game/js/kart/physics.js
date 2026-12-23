@@ -348,6 +348,12 @@ export class Kart {
     // number plate with a suit-colour digit block — the rear three-quarter
     // is what the chase camera (and the judge) sees most.
     B(-1.66, 0, 1.02, 1.78, 0.52, 0.16, shade(body, 0.95), 0, 0);
+    // Angled rear cheeks wrap the panel toward the sidepods so the
+    // tail tapers instead of ending in one flat boxy slab.
+    for (const side of [-1, 1]) {
+      B(-1.58, side * 0.94, 0.95, 0.52, 0.62, 0.14, shade(body, 1.1), 0, lean, side * 0.55);
+      B(-1.62, side * 0.94, 1.28, 0.46, 0.1, 0.12, rgb(0xf8f8f8), 0, lean, side * 0.55);
+    }
     B(-1.74, 0, 1.02, 1.5, 0.4, 0.1, rgb(0x1a1e26), 0, 0);
     B(-1.8, 0, 1.04, 0.86, 0.56, 0.08, rgb(0xf8f8f8), 0, 0);       // number plate
     B(-1.85, 0, 1.04, 0.34 + (this.id % 3) * 0.16, 0.36, 0.05, this.suit, 0, 0);
@@ -437,9 +443,9 @@ export class Kart {
     B(0.48, 0, 1.24 + torsoBob, 0.2, 0.2, 0.12, body, 0.5, 0, this.steer * 0.55);
     // Helmet: shell, centre stripe, dark visor, chin bar.
     const headBob = Math.sin(time * 7.5 + this.id * 3.1) * 0.035 * (0.4 + speedF);
-    p = at(-0.36, leanSide * 1.25, 1.92 + headBob);
-    ball(out, p[0], p[1], p[2], 0.47 * S, body, 7, 11);
-    B(-0.36, leanSide * 1.25, 2.32 + headBob, 0.24, 0.14, 0.78, rgb(0xf8f8f8), 0, lean);
+    p = at(-0.36, leanSide * 1.25, 1.97 + headBob);
+    ball(out, p[0], p[1], p[2], 0.51 * S, body, 7, 11);
+    B(-0.36, leanSide * 1.25, 2.4 + headBob, 0.24, 0.14, 0.82, rgb(0xf8f8f8), 0, lean);
     // Rear helmet stripe + spoiler lip, visible from the chase camera.
     B(-0.78, leanSide * 1.25, 1.98 + headBob, 0.22, 0.52, 0.14, rgb(0xf8f8f8), 0.18, lean);
     B(-0.8, leanSide * 1.25, 1.66 + headBob, 0.62, 0.1, 0.3, shade(body, 0.8), 0.3, lean);

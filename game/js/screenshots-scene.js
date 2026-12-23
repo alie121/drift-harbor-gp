@@ -88,8 +88,8 @@ export function setupShot(game, name) {
     placeOnTrack(game, game.player, 0.03, 1.5, 34);
     game.race.time = 8.5;
     const leader = game.karts[1], alongside = game.karts[3], shielded = game.karts[2];
-    placeRelative(game, leader, 10, 5.0, 33);
-    placeRelative(game, alongside, 10.5, -8.4, 32);
+    placeRelative(game, leader, 9, 4.6, 33);
+    placeRelative(game, alongside, 10.2, -8.8, 32);
     placeRelative(game, shielded, 16, -4.5, 31);
     shielded.shieldTimer = 9;
     const pack = [game.karts[4], game.karts[5], game.karts[6], game.karts[8]];
@@ -101,6 +101,10 @@ export function setupShot(game, name) {
     game.player.position = 3;
     game.player.speed = 34;
     game.player.boostTimer = 1.4;
+    // Mid-drift on boost: turned front wheels and a leaned body sell the
+    // foreground action instead of a parked-looking rear view.
+    game.player.steer = 0.55;
+    game.player.drifting = true;
     game.player.heldItem = "star";
     game.player.coins = 4;
     // A coin arc sweeping ahead and one item box up the road, clear of
@@ -108,7 +112,7 @@ export function setupShot(game, name) {
     const p = game.player;
     const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
     game.trackObj.coins.slice(0, 6).forEach((coin, i) => {
-      const d = 15 + i * 3.0;
+      const d = 12 + i * 3.0;
       const lat = 5.2 - Math.sin((i / 5) * Math.PI) * 1.6;
       coin.active = true;
       coin.x = p.x + fx * d + fz * lat;
@@ -121,7 +125,10 @@ export function setupShot(game, name) {
     box.z = p.z + fz * 18 - fx * 6.2;
     box.y = p.groundY;
     game.particles.clear();
-    frameCamera(game, 7.8, 2.0, 2.8, 9.5, -0.8);
+    // Closer and lower than a chase view, three-quarter on the player:
+    // the kart fills the foreground and the empty asphalt apron below
+    // it shrinks, while the field ahead still reads.
+    frameCamera(game, 6.9, 2.2, 2.4, 8.0, 0.1);
   } else if (name === "collision") {
     game.startRace({
       mode: "gp", trackId: "canyon", laps: 3, aiCount: 9,
@@ -137,7 +144,7 @@ export function setupShot(game, name) {
     // Rival right against the player's flank on the asphalt (lateral gap
     // 2.8, barely ahead), spun across the player's line, so the contact
     // point sits between two large karts dominating the centre frame.
-    placeRelative(game, rival, 3.6, -0.6, 9);
+    placeRelative(game, rival, 3.6, -1.5, 9);
     rival.heading = game.player.heading - 0.85;
     rival.vx = Math.sin(rival.heading) * 9;
     rival.vz = Math.cos(rival.heading) * 9;
@@ -158,14 +165,16 @@ export function setupShot(game, name) {
     const cz = (game.player.z + rival.z) / 2;
     const cy = game.player.groundY;
     game.particles.clear();
-    game.particles.burst(cx, cy + 1.5, cz, 38, 0xffd23e, 12, 0.75, "spark", 0.14);
-    game.particles.burst(cx, cy + 1.5, cz, 18, 0xff8c1a, 9, 0.7, "spark", 0.13);
+    game.particles.burst(cx, cy + 1.5, cz, 46, 0xfff3b0, 10, 0.7, "spark", 0.11);
+    game.particles.burst(cx, cy + 1.5, cz, 22, 0xffb03a, 8, 0.65, "spark", 0.1);
     game.particles.burst(cx, cy + 0.5, cz, 7, 0xd8c9a8, 5, 0.85, "dust", 0.16);
     game.particles.shockwave(cx, cy, cz, 0xffd23e, 7, 0.75);
     game.particles.shockwave(cx, cy, cz, 0xffffff, 5, 0.6);
-    game.particles.update(0.14);
+    game.particles.update(0.1);
     game.hud.flash("CRASH!", 1.1);
-    frameCamera(game, 8.0, 0.8, 3.0, 3.6, 0.9);
+    // Closer and lower: both karts dominate and the empty banked slope
+    // that filled the lower frame is cropped to a foreground edge.
+    frameCamera(game, 6.8, 1.1, 2.55, 3.0, 0.75);
   } else if (name === "items") {
     game.startRace({
       mode: "gp", trackId: "sky", laps: 3, aiCount: 9,
@@ -214,9 +223,9 @@ export function setupShot(game, name) {
     // Slightly closer to the player and offset toward the camera side
     // of the flight line, so the fat body shows in three-quarter
     // profile instead of a fin-dominated rear view.
-    missile.x = pp.x + (target.x - pp.x) * 0.44 - pfz * 1.9;
-    missile.z = pp.z + (target.z - pp.z) * 0.44 + pfx * 1.9;
-    missile.y = Math.max(pp.y, target.y) + 2.5;
+    missile.x = pp.x + (target.x - pp.x) * 0.3 - pfz * 1.0;
+    missile.z = pp.z + (target.z - pp.z) * 0.3 + pfx * 1.0;
+    missile.y = Math.max(pp.y, target.y) + 2.3;
     missile.heading = Math.atan2(target.x - missile.x, target.z - missile.z);
     missile.target = target;
     game.player.position = 3;
@@ -228,12 +237,18 @@ export function setupShot(game, name) {
     }
     // Closer, less offset chase view: player dominates the foreground
     // and the missile still reads in profile against the road.
-    frameCamera(game, 6.9, -3.1, 2.9, 8.0, 0.7);
+    // Slightly farther and less offset so the kerb tyre stack stops
+    // out-sizing the missile, which now flies nearer the camera.
+    frameCamera(game, 7.8, -1.8, 2.8, 8.5, 0.7);
   } else if (name === "scope") {
     // The mode-select hub itself: modes, 3 cups, 3 track maps, 7 items
     // and the 10-kart grid, with the parked grid and harbor alive in
     // the centre gap between the panels. This is the real title screen
     // players navigate, frozen from a fixed camera.
+    // Seed a plausible finished-cup record through the real save state
+    // (Tidepool: 3 races, 10 pts a win, so 26 is a strong but legal
+    // total) so the hub shows earned progression, not a blank record.
+    game.save.cups = { ...(game.save.cups || {}), tidepool: 26 };
     showTitleScreen(game);
     game.attractTime = 14;
     const s = game.trackObj.sampleAt(0.995);
