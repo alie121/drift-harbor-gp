@@ -34,10 +34,12 @@ void main(){
   float spec = pow(max(dot(n, halfVec), 0.0), 42.0) * 0.34;
   col += vec3(1.0, 0.97, 0.88) * spec;
   // Gentle rim light separates karts and props from the background.
-  float rim = pow(1.0 - max(dot(n, view), 0.0), 3.0) * 0.16;
+  float rim = pow(1.0 - max(dot(n, view), 0.0), 3.0) * 0.22;
   col += vec3(0.75, 0.86, 1.0) * rim;
   float f = 1.0 - exp(-uFogDensity * vDepth);
-  col = mix(col, uFog, clamp(f, 0.0, 1.0));
+  // Cap fog below 1 so distant silhouettes and the sun keep a
+  // readable tint instead of dissolving into the horizon colour.
+  col = mix(col, uFog, clamp(f, 0.0, 0.82));
   frag = vec4(col, uAlpha);
 }`;
 const SKY_VS = `#version 300 es

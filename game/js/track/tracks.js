@@ -16,7 +16,7 @@ export const TRACKS = [
     shortcut: { from: 0.545, to: 0.665 },
     palette: {
       skyTop: [0.16, 0.45, 0.85], skyHorizon: [0.75, 0.9, 1.0],
-      fog: [0.72, 0.87, 0.98], fogDensity: 0.0021, sun: [0.55, 0.85, 0.35],
+      fog: [0.80, 0.90, 0.99], fogDensity: 0.0040, sun: [0.55, 0.85, 0.35],
       ground: 0x3fae5a, groundAlt: 0x35964e, road: 0x3c4450, roadAlt: 0x454f5c,
       kerbA: 0xe23b30, kerbB: 0xf5f2ea, wall: 0x2b6cb0, water: 0x1b7fc4,
       offroadName: "grass",
@@ -39,7 +39,7 @@ export const TRACKS = [
     rampAt: 0.615,
     palette: {
       skyTop: [0.25, 0.5, 0.9], skyHorizon: [1.0, 0.85, 0.62],
-      fog: [0.96, 0.82, 0.62], fogDensity: 0.0023, sun: [0.7, 0.8, 0.3],
+      fog: [0.98, 0.87, 0.70], fogDensity: 0.0042, sun: [0.7, 0.8, 0.3],
       ground: 0xd9a05b, groundAlt: 0xc98f47, road: 0x5a4a42, roadAlt: 0x66544a,
       kerbA: 0xf07d18, kerbB: 0xfdf6ec, wall: 0xa85f32, water: 0x2e9db8,
       offroadName: "sand",
@@ -62,7 +62,7 @@ export const TRACKS = [
     roughZone: { from: 0.78, to: 0.86 },
     palette: {
       skyTop: [0.35, 0.55, 0.95], skyHorizon: [0.92, 0.95, 1.0],
-      fog: [0.88, 0.93, 1.0], fogDensity: 0.0026, sun: [0.5, 0.9, 0.4],
+      fog: [0.92, 0.95, 1.0], fogDensity: 0.0045, sun: [0.5, 0.9, 0.4],
       ground: 0x7ed491, groundAlt: 0x6cc47f, road: 0x6b5b95, roadAlt: 0x7768a6,
       kerbA: 0xff5d8f, kerbB: 0xffffff, wall: 0x8e6cc8, water: 0xa8d8ff,
       offroadName: "cloud-grass",

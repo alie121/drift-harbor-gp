@@ -2,7 +2,7 @@
 // canyon mesas and tunnel, sky-garden islands, trees, crowds and flags.
 import { clamp, lerp, makeRng } from "../engine/math.js";
 import {
-  box, cone, cylinder, ball, ellipsoid, tube, wedge, torus, quad, tri, rgb, shade,
+  box, cone, cylinder, ball, ellipsoid, tube, wedge, torus, quad, tri, ellipse, rgb, shade,
 } from "../engine/mesh.js";
 import { TRACK_SAMPLES } from "./checkpoints.js";
 
@@ -10,8 +10,18 @@ export function buildTrackProps(track, out, rng) {
   const kind = track.def.props;
   const hw = track.width / 2;
   const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+  // Soft two-layer blob shadow grounding a prop, offset away from the sun
+  // like the kart contact shadow; colour is the track ground darkened.
+  const groundCol = rgb(track.palette.ground);
+  const blob = (x, y, z, rx, rz, yaw = 0) => {
+    ellipse(out, x - rx * 0.16, y + 0.05, z + rz * 0.14, rx, rz,
+      shade(groundCol, 0.74), yaw, 14);
+    ellipse(out, x - rx * 0.08, y + 0.08, z + rz * 0.07, rx * 0.72, rz * 0.72,
+      shade(groundCol, 0.56), yaw, 14);
+  };
   // --- Shared prop builders -------------------------------------------
   const tree = (x, y, z, s, leafCols) => {
+    blob(x, y, z, 2.7 * s, 2.3 * s);
     cylinder(out, x, y + 1.6 * s, z, 0.34 * s, 3.2 * s, rgb(0x7a4a28), 7);
     tube(out, [x, y + 2.6 * s, z], [x + 1.1 * s, y + 4.1 * s, z + 0.4 * s],
       0.16 * s, rgb(0x7a4a28), 5);
@@ -24,12 +34,14 @@ export function buildTrackProps(track, out, rng) {
       rgb(pick(leafCols)), rng() * 3, 5, 8);
   };
   const pine = (x, y, z, s, col) => {
+    blob(x, y, z, 2.4 * s, 2.0 * s);
     cylinder(out, x, y + 1.1 * s, z, 0.3 * s, 2.2 * s, rgb(0x6b4020), 7);
     cone(out, x, y + 1.8 * s, z, 2.1 * s, 3.2 * s, rgb(col), 9);
     cone(out, x, y + 3.6 * s, z, 1.55 * s, 2.7 * s, shade(rgb(col), 1.12), 9);
     cone(out, x, y + 5.2 * s, z, 1.0 * s, 2.1 * s, shade(rgb(col), 1.24), 8);
   };
   const lampPost = (x, y, z, yaw) => {
+    blob(x, y, z, 0.95, 0.8);
     cylinder(out, x, y + 2.6, z, 0.14, 5.2, rgb(0x3a4048), 6);
     tube(out, [x, y + 5.2, z],
       [x + Math.sin(yaw) * 1.6, y + 5.7, z + Math.cos(yaw) * 1.6], 0.1, rgb(0x3a4048), 5);
@@ -37,6 +49,7 @@ export function buildTrackProps(track, out, rng) {
       rgb(0xfff3b0), 5, 8);
   };
   const crowdStand = (x, y, z, yaw) => {
+    blob(x, y, z, 10.5, 5.2, yaw);
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
     const at = (fwd, side, up) => [x + fx * fwd + fz * side, y + up, z + fz * fwd - fx * side];
     for (let row = 0; row < 4; row++) {
@@ -58,6 +71,7 @@ export function buildTrackProps(track, out, rng) {
     }
   };
   const flagPole = (x, y, z, yaw, col) => {
+    blob(x, y, z, 0.85, 0.72);
     cylinder(out, x, y + 3.4, z, 0.12, 6.8, rgb(0xd8dee8), 6);
     ball(out, x, y + 6.95, z, 0.24, rgb(0xffd23e), 5, 7);
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
@@ -93,6 +107,7 @@ export function buildTrackProps(track, out, rng) {
           const cols = [0xe23b30, 0x2b6cb0, 0xf07d18, 0x27ae60, 0x8e44ad, 0x16a3b8];
           const cyaw = rng() * 3;
           const c1 = pick(cols);
+          blob(x, y, z, 2.7, 5.0, cyaw);
           box(out, x, y + 1.5, z, 3.1, 3, 7.6, rgb(c1), cyaw);
           for (let r = -3; r <= 3; r++) {
             const fx2 = Math.sin(cyaw), fz2 = Math.cos(cyaw);
@@ -104,6 +119,7 @@ export function buildTrackProps(track, out, rng) {
           // Warehouse with pitched roof, door and lit windows.
           const wyaw = yaw + (rng() - 0.5) * 0.5;
           const wallCol = pick([0xd8cfc0, 0xb8c8d8, 0xe0c8a8, 0xc4d8c0]);
+          blob(x, y, z, 6.2, 4.9, wyaw);
           box(out, x, y + 2.6, z, 9, 5.2, 7, rgb(wallCol), wyaw);
           wedge(out, x, y + 5.2, z, 9.6, 2.6, 7.6, rgb(pick([0xa83a32, 0x3a5a7a, 0x6b4a2f])), wyaw);
           const fx2 = Math.sin(wyaw), fz2 = Math.cos(wyaw);
@@ -114,6 +130,7 @@ export function buildTrackProps(track, out, rng) {
           }
         } else {
           // Crate stack, barrels and a life ring.
+          blob(x, y, z, 2.7, 2.3);
           box(out, x, y + 1, z, 2.2, 2, 2.2, rgb(0xc98f47), rng());
           box(out, x + 0.4, y + 2.9, z, 1.7, 1.7, 1.7, rgb(0xb97f3c), rng());
           cylinder(out, x + 2.1, y + 0.85, z + 0.6, 0.62, 1.7, rgb(0x2b6cb0), 9);
@@ -127,6 +144,7 @@ export function buildTrackProps(track, out, rng) {
           const myaw = rng() * 3;
           const strata = [0xa85f32, 0xc47a48, 0xd98d55, 0xb4653a, 0xe0a266];
           let w = 7 + rng() * 5, yy = y;
+          blob(x, y, z, w * 0.66, w * 0.55, myaw);
           for (let layer = 0; layer < 4; layer++) {
             const h = 1.6 + rng() * 1.6;
             box(out, x, yy + h / 2, z, w, h, w * (0.75 + rng() * 0.3),
@@ -136,12 +154,14 @@ export function buildTrackProps(track, out, rng) {
           }
         } else if (roll < 0.52) {
           // Rock spire cluster.
+          blob(x, y, z, 3.6, 3.0);
           cone(out, x, y, z, 2.6 + rng() * 2, 6 + rng() * 7, rgb(pick([0xb4653a, 0xc47a48, 0xa85f32])), 7);
           cone(out, x + 2.6, y, z + 1.2, 1.6 + rng(), 3.5 + rng() * 3, rgb(0xc47a48), 7);
           ellipsoid(out, x - 2.2, y + 0.7, z - 0.8, 1.5, 0.9, 1.2, rgb(0x9a6a48), rng() * 3, 5, 8);
         } else if (roll < 0.74) {
           // Saguaro with tube arms and a flower.
           const green = rgb(pick([0x2e8b57, 0x35a065, 0x2a7a4a]));
+          blob(x, y, z, 2.1, 1.8);
           cylinder(out, x, y + 2.4, z, 0.58, 4.8, green, 9);
           ball(out, x, y + 4.85, z, 0.58, green, 5, 8);
           for (const side of [-1, 1]) {
@@ -152,12 +172,14 @@ export function buildTrackProps(track, out, rng) {
           ball(out, x, y + 5.55, z, 0.3, rgb(0xff5d8f), 4, 7);
         } else if (roll < 0.88) {
           // Dead tree + bones-white rocks.
+          blob(x, y, z, 1.8, 1.5);
           tube(out, [x, y, z], [x + 0.5, y + 3.6, z], 0.34, rgb(0x8a7a68), 6);
           tube(out, [x + 0.4, y + 2.6, z], [x + 2.0, y + 4.3, z + 0.5], 0.18, rgb(0x8a7a68), 5);
           tube(out, [x + 0.45, y + 3.1, z], [x - 1.4, y + 4.6, z - 0.4], 0.15, rgb(0x8a7a68), 5);
           ellipsoid(out, x + 1.8, y + 0.5, z + 1, 1.3, 0.7, 1.0, rgb(0xe8dcc8), rng() * 3, 5, 8);
         } else {
           // Wooden signpost + barrels.
+          blob(x, y, z, 1.5, 1.25);
           cylinder(out, x, y + 1.7, z, 0.16, 3.4, rgb(0x7a4a28), 6);
           box(out, x, y + 3.1, z, 2.4, 0.62, 0.16, rgb(0xc98f47), yaw);
           box(out, x, y + 2.35, z, 1.9, 0.55, 0.16, rgb(0xb97f3c), yaw + 0.5);
@@ -212,6 +234,8 @@ export function buildTrackProps(track, out, rng) {
   // --- Landmarks --------------------------------------------------------
   if (kind === "harbor") {
     // Lighthouse with gallery, lamp room and keeper's cottage.
+    blob(-6, -0.35, -6, 5.4, 4.6);
+    blob(1.5, -0.35, -3, 4.8, 3.8, 0.4);
     cylinder(out, -6, 5.5, -6, 3.6, 11, rgb(0xf5f2ea), 14);
     cylinder(out, -6, 3.4, -6, 3.75, 2.8, rgb(0xe23b30), 14);
     cylinder(out, -6, 8.8, -6, 3.75, 2.8, rgb(0xe23b30), 14);
@@ -223,6 +247,7 @@ export function buildTrackProps(track, out, rng) {
     wedge(out, 1.5, 3.8, -3, 7.1, 2.0, 5.6, rgb(0xa83a32), 0.4);
     // Two dock cranes with hanging containers.
     for (const [cx, cz, cyaw] of [[128, -38, -1.2], [-122, 52, 2.2]]) {
+      blob(cx, -0.35, cz, 6.8, 5.8, cyaw);
       const fx = Math.sin(cyaw), fz = Math.cos(cyaw);
       for (const [ox, oz] of [[-3.4, -3.4], [3.4, -3.4], [-3.4, 3.4], [3.4, 3.4]]) {
         tube(out, [cx + ox, -0.3, cz + oz], [cx + ox * 0.55, 17, cz + oz * 0.55],
@@ -244,6 +269,7 @@ export function buildTrackProps(track, out, rng) {
       [168, -95, 1.2, 0x8e44ad],
     ]) {
       const fx = Math.sin(byaw), fz = Math.cos(byaw);
+      ellipse(out, bx - 0.8, -1.42, bz + 0.6, 3.6, 7.8, rgb(0x0e4a72), byaw, 14);
       wedge(out, bx, -1.5, bz, 4.6, 2.6, 13, rgb(hull), byaw + Math.PI);
       box(out, bx - fx * 1.5, 1.6, bz - fz * 1.5, 3.4, 2.0, 4.6, rgb(0xf5f2ea), byaw);
       box(out, bx - fx * 1.5, 2.85, bz - fz * 1.5, 3.7, 0.5, 5.0, rgb(0x22364f), byaw);
@@ -273,6 +299,7 @@ export function buildTrackProps(track, out, rng) {
     const yaw = Math.atan2(s.tx, s.tz);
     for (const sideSign of [-1, 1]) {
       const x = s.x + s.nx * sideSign * (hw + 4.2), z = s.z + s.nz * sideSign * (hw + 4.2);
+      blob(x, s.y - 0.3, z, 4.4, 5.2, yaw);
       box(out, x, s.y + 5, z, 5.2, 10.5, 7, rgb(0xa85f32), yaw);
       box(out, x, s.y + 8.6, z, 5.6, 2.2, 7.4, rgb(0xc47a48), yaw);
       cone(out, x + s.nx * sideSign * 3.4, s.y, z + s.nz * sideSign * 3.4,
@@ -296,6 +323,7 @@ export function buildTrackProps(track, out, rng) {
     const ayaw = Math.atan2(sa.tx, sa.tz);
     for (const sideSign of [-1, 1]) {
       const x = sa.x + sa.nx * sideSign * (hw + 2.6), z = sa.z + sa.nz * sideSign * (hw + 2.6);
+      blob(x, sa.y - 0.5, z, 4.2, 3.6);
       cone(out, x, sa.y - 0.5, z, 3.1, 10.5, rgb(0xc47a48), 8);
     }
     for (let i = 0; i <= 10; i++) {
@@ -315,6 +343,7 @@ export function buildTrackProps(track, out, rng) {
         Math.atan2(sf.tx, sf.tz), [0xf07d18, 0xffd23e, 0xe23b30][i % 3]);
     }
     for (const [bx, bz, bs] of [[-14, 18, 5], [18, -22, 6.5], [0, 34, 4.2], [-30, -8, 5.6]]) {
+      blob(bx, -0.35, bz, bs * 1.08, bs * 0.9);
       ellipsoid(out, bx, bs * 0.32, bz, bs, bs * 0.62, bs * 0.8,
         rgb(pick([0xb4653a, 0xc47a48, 0x9a6a48])), rng() * 3, 6, 9);
     }
@@ -355,6 +384,41 @@ export function buildTrackProps(track, out, rng) {
     const sStand = track.sampleAt(0.985);
     crowdStand(sStand.x - sStand.nx * (hw + 17), sStand.y,
       sStand.z - sStand.nz * (hw + 17), Math.atan2(sStand.nx, sStand.nz));
+  }
+  // Trackside furniture just outside the kerbs — tyre stacks and sponsor
+  // boards alternating sides, so a near-camera foreground element frames
+  // the action instead of empty apron running to the guardrail.
+  const boardCols = kind === "canyon" ? [0xf07d18, 0xe23b30, 0xffd23e]
+    : kind === "sky" ? [0xff5d8f, 0x9b7bff, 0x5ac8fa]
+    : [0x2b6cb0, 0xe23b30, 0x16a3b8];
+  for (let i = 0; i < 24; i++) {
+    const s = track.sampleAt((i / 24 + 0.02) % 1);
+    const sideSign = i % 2 ? 1 : -1;
+    const lat = sideSign * (hw + 2.6);
+    const x = s.x + s.nx * lat, z = s.z + s.nz * lat;
+    const yaw = Math.atan2(s.tx, s.tz);
+    blob(x, s.y - 0.1, z, 1.5, 2.9, yaw);
+    if (i % 3 === 0) {
+      // Sponsor board on two posts, bright face toward the road.
+      for (const off of [-1.9, 1.9]) {
+        box(out, x + s.tx * off, s.y + 0.45, z + s.tz * off,
+          0.22, 0.95, 0.22, rgb(0x3a4048), yaw);
+      }
+      box(out, x, s.y + 1.05, z, 0.18, 1.25, 4.8, rgb(boardCols[i % 3]), yaw);
+      box(out, x - s.nx * sideSign * 0.13, s.y + 1.05, z - s.nz * sideSign * 0.13,
+        0.1, 0.55, 4.0, rgb(0xf8f8f8), yaw);
+    } else {
+      // Tyre stack: three banded rings, red/white/dark.
+      const tyreCols = [0xe23b30, 0xf5f2ea, 0x2b2f36];
+      for (let t = 0; t < 3; t++) {
+        cylinder(out, x, s.y + 0.3 + t * 0.56, z, 0.92, 0.56,
+          rgb(tyreCols[(t + i) % 3]), 12);
+      }
+      cylinder(out, x + s.tx * 1.9, s.y + 0.3, z + s.tz * 1.9, 0.92, 0.56,
+        rgb(tyreCols[i % 3]), 12);
+      cylinder(out, x + s.tx * 1.9, s.y + 0.86, z + s.tz * 1.9, 0.92, 0.56,
+        rgb(tyreCols[(i + 1) % 3]), 12);
+    }
   }
   // Distant hills / mesas / islands silhouettes, layered for depth.
   const rng2 = makeRng(4242);

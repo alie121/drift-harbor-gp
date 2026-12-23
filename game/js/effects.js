@@ -195,9 +195,9 @@ export function drawAmbientLife(game, out, time) {
   // Clouds drifting on a slow wind, layered heights.
   for (let i = 0; i < 14; i++) {
     const speed = 1.6 + (i % 4) * 0.5;
-    const cx = ((i * 137.5 + time * speed) % 640) - 320;
-    const cz = ((i * 211.3) % 560) - 280;
-    const cy = 74 + (i % 5) * 13 + Math.sin(time * 0.24 + i * 2.1) * 1.6;
+    const cx = ((i * 137.5 + time * speed) % 560) - 280;
+    const cz = ((i * 211.3) % 480) - 240;
+    const cy = 46 + (i % 5) * 10 + Math.sin(time * 0.24 + i * 2.1) * 1.6;
     const s = 1 + (i % 3) * 0.55;
     const tint = kind === "canyon" ? rgb(0xfff1dd) : rgb(0xffffff);
     ellipsoid(out, cx, cy, cz, 15 * s, 3.6 * s, 8.5 * s, tint, i * 0.7, 6, 10);
@@ -211,7 +211,7 @@ export function drawAmbientLife(game, out, time) {
     const a = time * (0.11 + (i % 3) * 0.02) + i * 2.4;
     const r = 88 + (i % 4) * 34;
     const bx = Math.sin(a) * r, bz = Math.cos(a) * r;
-    const by = 42 + (i % 3) * 9 + Math.sin(time * 1.7 + i * 3) * 2.2;
+    const by = 33 + (i % 3) * 7 + Math.sin(time * 1.7 + i * 3) * 2.2;
     const heading = a + Math.PI / 2;
     const fx = Math.sin(heading), fz = Math.cos(heading);
     const flap = Math.sin(time * 9 + i * 1.9) * 0.75;

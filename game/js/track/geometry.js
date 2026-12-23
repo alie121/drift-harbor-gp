@@ -27,6 +27,15 @@ export function buildTrackGeometry(track) {
       if (kind === "canyon" && rng() < 0.12) c = shade(rgb(0xb4653a), 0.9 + rng() * 0.2);
       const y = kind === "sky" ? -26 : -0.35;
       quad(out, [gx, y, gz], [gx, y, gz + step], [gx + step, y, gz + step], [gx + step, y, gz], c);
+      // Large worn patch spanning neighbouring cells: broad tonal bands
+      // that still read at mid distance where fine speckle has vanished.
+      if (rng() < 0.17) {
+        const pw = step * (1.5 + rng() * 1.3);
+        const px = cx + (rng() - 0.5) * step, pz = cz + (rng() - 0.5) * step;
+        quad(out, [px - pw / 2, y + 0.02, pz - pw / 2], [px - pw / 2, y + 0.02, pz + pw / 2],
+          [px + pw / 2, y + 0.02, pz + pw / 2], [px + pw / 2, y + 0.02, pz - pw / 2],
+          shade(c, rng() < 0.5 ? 0.87 : 1.11));
+      }
       // Inner worn patch + speckle so grass/sand reads textured up close.
       const inset = 1.6 + rng() * 2.4;
       quad(out, [gx + inset, y + 0.03, gz + inset], [gx + inset, y + 0.03, gz + step - inset],
@@ -146,6 +155,15 @@ export function buildTrackGeometry(track) {
     if (i % 24 === 0) {
       quad(out, edge(a, -hw, 0.12), edge(b, -hw, 0.12), edge(b, hw, 0.12),
         edge(a, hw, 0.12), shade(road, 0.68));
+    }
+    // Broad worn band across one half of the road, ~10 m long: a large
+    // tonal patch that keeps the asphalt textured at mid distance.
+    if (i % 36 === 0) {
+      const b2 = track.samples[(i + 10) % TRACK_SAMPLES];
+      const half = Math.floor(i / 36) % 2 === 0 ? [-hw, 0] : [0, hw];
+      quad(out, edge(a, half[0], 0.112), edge(b2, half[0], 0.112),
+        edge(b2, half[1], 0.112), edge(a, half[1], 0.112),
+        shade(road, Math.floor(i / 36) % 4 < 2 ? 1.09 : 0.92));
     }
     // Centre dashes.
     if (i % 8 < 4) {
