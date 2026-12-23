@@ -80,27 +80,35 @@ export function setupShot(game, name) {
       difficulty: "normal", kartType: "balanced", seed: 20261222,
     });
     runCountdown(game);
-    driveSeconds(game, 8.5);
-    // Staged cover moment: player 3rd, leader (Pippa, red) ahead-left, Juno
-    // (green) alongside ahead-right, shielded Marlin (blue) further right.
-    // All large and separated; the rest of the field is out of frame.
+    // Cinematic cover: low close chase camera, player kart large in the
+    // lower-centre foreground on boost, rivals flanking left and right and
+    // more of the 10-kart field strung out ahead so the scope reads. The
+    // road and kerbs fill the lower frame; no empty off-road corner.
+    placeOnTrack(game, game.player, 0.03, 1.5, 34);
+    game.race.time = 8.5;
     const leader = game.karts[1], alongside = game.karts[3], shielded = game.karts[2];
-    placeRelative(game, leader, 11, 7.0, 33);
-    placeRelative(game, alongside, 6, -7.5, 32);
-    placeRelative(game, shielded, 18, -7.0, 31);
+    placeRelative(game, leader, 10, 5.0, 33);
+    placeRelative(game, alongside, 9.5, -7.0, 32);
+    placeRelative(game, shielded, 16, -4.5, 31);
     shielded.shieldTimer = 9;
-    clearField(game, [leader, alongside, shielded]);
+    const pack = [game.karts[4], game.karts[5], game.karts[6], game.karts[8]];
+    placeRelative(game, pack[0], 13, 7.5, 31);
+    placeRelative(game, pack[1], 20, 2.0, 30);
+    placeRelative(game, pack[2], 24, -7.0, 30);
+    placeRelative(game, pack[3], 9, -8.5, 32);
+    clearField(game, [leader, alongside, shielded, ...pack]);
     game.player.position = 3;
-    game.player.speed = 31;
+    game.player.speed = 34;
+    game.player.boostTimer = 1.4;
     game.player.heldItem = "star";
     game.player.coins = 6;
-    // A coin arc sweeping ahead-right and one item box near the left edge,
-    // clear of every HUD zone including the bottom-centre item slot.
+    // A coin arc sweeping ahead and one item box up the road, clear of
+    // every HUD zone including the bottom-centre item slot.
     const p = game.player;
     const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
-    game.trackObj.coins.slice(0, 7).forEach((coin, i) => {
-      const d = 13 + i * 3.2;
-      const lat = -1.8 - Math.sin((i / 6) * Math.PI) * 3.2;
+    game.trackObj.coins.slice(0, 6).forEach((coin, i) => {
+      const d = 15 + i * 3.0;
+      const lat = 5.2 - Math.sin((i / 5) * Math.PI) * 1.6;
       coin.active = true;
       coin.x = p.x + fx * d + fz * lat;
       coin.z = p.z + fz * d - fx * lat;
@@ -108,99 +116,80 @@ export function setupShot(game, name) {
     });
     const box = game.trackObj.itemBoxes[0];
     box.active = true;
-    box.x = p.x + fx * 19 + fz * 5.6;
-    box.z = p.z + fz * 19 - fx * 5.6;
+    box.x = p.x + fx * 18 + fz * 6.2;
+    box.z = p.z + fz * 18 - fx * 6.2;
     box.y = p.groundY;
-    frameCamera(game, 10.5, 2.6, 3.4, 11, -1.2);
+    game.particles.clear();
+    frameCamera(game, 7.8, 2.0, 2.8, 9.5, -0.8);
   } else if (name === "collision") {
     game.startRace({
       mode: "gp", trackId: "canyon", laps: 3, aiCount: 9,
       difficulty: "normal", kartType: "heavy", seed: 777001,
     });
     runCountdown(game);
+    // Kart-vs-kart crash frozen at contact on the asphalt: both karts
+    // large in the centre of frame, rival spun across the player's line,
+    // sparks and thin shockwave rings at the contact point, tier flash
+    // up. Timer and speed match a lap-2 impact still rolling.
     const rival = game.karts[1];
-    placeOnTrack(game, game.player, 0.47, -0.6, 44);
-    placeOnTrack(game, rival, 0.47, 3.2, 40);
-    // Rival cuts almost square across the player's line at speed: the closing
-    // speed lands in the crash tier (sparks, dust, shockwave, spin-out).
-    rival.x += Math.sin(game.player.heading) * 4.2;
-    rival.z += Math.cos(game.player.heading) * 4.2;
-    rival.heading = game.player.heading - 1.45;
-    rival.vx = Math.sin(rival.heading) * 40;
-    rival.vz = Math.cos(rival.heading) * 40;
-    rival.speed = 40;
+    placeOnTrack(game, game.player, 0.47, 4.4, 17);
+    placeRelative(game, rival, 8.5, -6.0, 9);
+    rival.heading = game.player.heading - 1.05;
+    rival.vx = Math.sin(rival.heading) * 9;
+    rival.vz = Math.cos(rival.heading) * 9;
+    rival.speed = 9;
+    rival.wobble = 1;
+    game.player.wobble = 0.7;
     game.player.lap = 2;
+    game.player.coins = 3;
     game.player.heldItem = "shield";
-    game.camera.mode = "close";
-    game.camera.snapTo(game.player);
-    const before = game.player.collisions;
-    for (let i = 0; i < 40 && game.player.collisions === before; i++) {
-      game.step(STEP, { throttle: 1, steer: 0, drift: false });
-    }
-    // Freeze just after contact: karts pushed apart, effects still alive.
-    for (let i = 0; i < 20; i++) {
-      game.step(STEP, { throttle: 1, steer: 0.55, drift: false });
-    }
     game.player.position = 2;
-    // Settle into the pushed-apart pose the impact leaves behind: rival
-    // spun sideways ahead-right, separated by well over one kart length,
-    // both fully in frame around the sparks and shockwave ring.
-    const pp = game.player;
-    const pfx = Math.sin(pp.heading), pfz = Math.cos(pp.heading);
-    rival.x = pp.x + pfx * 11.5 + pfz * 8;
-    rival.z = pp.z + pfz * 11.5 - pfx * 8;
-    rival.y = pp.groundY;
-    rival.groundY = pp.groundY;
-    rival.heading = pp.heading - 1.2;
-    rival.speed = 5;
-    // A third kart (Juno, green) approaches in the background, large enough
-    // to read; the rest of the field stays out of frame.
+    game.race.time = 41.2;
     const third = game.karts[3];
-    third.x = pp.x + pfx * 15 - pfz * 5.0;
-    third.z = pp.z + pfz * 15 + pfx * 5.0;
-    third.y = pp.groundY;
-    third.groundY = pp.groundY;
-    third.heading = pp.heading;
-    third.speed = 30;
+    placeRelative(game, third, 22, 4.0, 30);
     clearField(game, [rival, third]);
-    // Low three-quarter view from the player's side so the player kart is
-    // the largest in frame and the ring reads clearly.
-    frameCamera(game, 9, -5.0, 4.8, 6, 0.4);
+    const cx = (game.player.x + rival.x) / 2;
+    const cz = (game.player.z + rival.z) / 2;
+    const cy = game.player.groundY;
+    game.particles.clear();
+    game.particles.burst(cx, cy + 0.9, cz, 28, 0xffd23e, 12, 0.75, "spark", 0.22);
+    game.particles.burst(cx, cy + 0.9, cz, 14, 0xff8c1a, 9, 0.7, "spark", 0.21);
+    game.particles.burst(cx, cy + 0.5, cz, 10, 0xd8c9a8, 5, 0.85, "dust", 0.26);
+    game.particles.shockwave(cx, cy, cz, 0xffd23e, 7, 0.75);
+    game.particles.shockwave(cx, cy, cz, 0xffffff, 5, 0.6);
+    game.particles.update(0.18);
+    game.hud.flash("CRASH!", 1.1);
+    frameCamera(game, 8.2, 2.4, 3.0, 5.0, 1.3);
   } else if (name === "items") {
     game.startRace({
       mode: "gp", trackId: "sky", laps: 3, aiCount: 9,
       difficulty: "normal", kartType: "balanced", seed: 424242,
     });
     runCountdown(game);
+    // One clean item moment: a missile in flight toward the blue target
+    // ahead-right, green rival alongside, two more karts up the road.
+    // No star rainbow or shrink competing with the missile; timer
+    // matches lap 2.
     const target = game.karts[2];
     placeOnTrack(game, game.player, 0.4, -3.2, 36);
     game.player.position = 3;
-    // Missile target (Marlin, blue, shrunken) ahead-right; Juno (green)
-    // further right and closer, both large and separated in frame.
-    placeRelative(game, target, 8, -4.0, 30);
+    placeRelative(game, target, 10.5, -4.0, 30);
     target.position = 2;
     const alongside = game.karts[3];
-    placeRelative(game, alongside, 7, -8.5, 33);
-    clearField(game, [target, alongside]);
+    placeRelative(game, alongside, 7, -9.5, 33);
+    const pack = [game.karts[4], game.karts[5]];
+    placeRelative(game, pack[0], 20, 8.0, 31);
+    placeRelative(game, pack[1], 21, -2.0, 30);
+    clearField(game, [target, alongside, ...pack]);
     game.player.lap = 2;
     game.player.coins = 9;
-    // Star power active on the player, a missile in flight toward the
-    // target, and a coin line on the far left, clear of the item slot.
-    game.player.starTimer = 8;
-    target.shrinkTimer = 6;
     const pp = game.player;
     const pfx = Math.sin(pp.heading), pfz = Math.cos(pp.heading);
-    game.trackObj.coins.slice(0, 6).forEach((coin, i) => {
-      const d = 19 + i * 3.6;
-      const lat = -8.6 + i * 0.5;
-      coin.active = true;
-      coin.x = pp.x + pfx * d + pfz * lat;
-      coin.z = pp.z + pfz * d - pfx * lat;
-      coin.y = pp.groundY;
-    });
     for (let i = 0; i < 4; i++) {
       game.step(STEP, { throttle: 1, steer: 0, drift: false });
     }
+    game.particles.clear();
+    game.race.time = 38.6;
     game.player.heldItem = "missile";
     const events = [];
     game.items.useItem(game.player, game.karts, events);
@@ -216,15 +205,16 @@ export function setupShot(game, name) {
         heading: pp.heading, target, owner: pp, life: 7 };
       game.items.missiles.push(missile);
     }
-    missile.x = pp.x + (target.x - pp.x) * 0.52;
-    missile.z = pp.z + (target.z - pp.z) * 0.52;
-    missile.y = Math.max(pp.y, target.y) + 2.0;
+    missile.x = pp.x + (target.x - pp.x) * 0.58;
+    missile.z = pp.z + (target.z - pp.z) * 0.58;
+    missile.y = Math.max(pp.y, target.y) + 1.7;
     missile.heading = Math.atan2(target.x - missile.x, target.z - missile.z);
     missile.target = target;
     game.player.position = 3;
+    game.player.speed = 36;
     // Offset chase view so the missile reads in profile against the road
     // instead of hiding behind the player's kart.
-    frameCamera(game, 9.5, -7.5, 3.6, 8, 1.0);
+    frameCamera(game, 7.6, -5.6, 3.1, 7.5, 0.7);
   } else if (name === "finish") {
     game.startRace({
       mode: "gp", trackId: "harbor", laps: 3, aiCount: 9,
@@ -261,5 +251,6 @@ export function setupShot(game, name) {
     game.camera.eye = [p.x - Math.sin(p.heading) * 17, p.y + 8, p.z - Math.cos(p.heading) * 17];
     game.camera.target = [p.x, p.y + 1.5, p.z];
   }
-  clearMessage();
+  // Keep the collision tier flash; clear stale messages elsewhere.
+  if (name !== "collision") clearMessage();
 }

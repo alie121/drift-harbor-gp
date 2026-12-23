@@ -67,10 +67,10 @@ export class Particles {
       const t = p.age / p.life;
       if (p.kind === "ring") {
         const r = 0.6 + (p.size - 0.6) * t;
-        ring(out, p.x, p.y, p.z, r * 0.7, r, p.color, 26);
+        ring(out, p.x, p.y, p.z, r * 0.86, r, p.color, 26);
       } else {
         const s = p.kind === "dust" || p.kind === "smoke"
-          ? p.size * (1 + t * 1.1)
+          ? p.size * (1 + t * 0.55)
           : p.size * (1 - t * 0.55);
         box(out, p.x, p.y, p.z, s, s, s, p.color, p.spin + p.age * 7, p.age * 5);
       }

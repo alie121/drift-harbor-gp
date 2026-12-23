@@ -248,7 +248,7 @@ export class Kart {
   draw(out, time, alphaPass = false) {
     if (alphaPass) {
       if (this.shieldTimer > 0) {
-        ball(out, this.x, this.y + 1.05, this.z, 2.05, rgb(0x54c8ff), 7, 12);
+        ball(out, this.x, this.y + 1.05, this.z, 1.95, rgb(0x54c8ff), 10, 16);
       }
       return;
     }
@@ -335,9 +335,9 @@ export class Kart {
       tube(out, at(-1.45, side * 0.3, 0.38), p, 0.13 * S, rgb(0x8a939e), 7);
       if (this.boostTimer > 0 || starOn) {
         const flick = 0.85 + Math.sin(time * 41 + side * 2 + this.id) * 0.3;
-        B(-2.15, side * 0.3, 0.38, 0.34, 0.34, 0.85 * flick, rgb(0xff8c1a), 0, 0);
-        B(-2.62, side * 0.3, 0.38, 0.2, 0.2, 0.7 * flick, rgb(0xffd23e), 0, 0);
-        B(-2.98, side * 0.3, 0.38, 0.11, 0.11, 0.5 * flick, rgb(0x54c8ff), 0, 0);
+        B(-2.05, side * 0.3, 0.38, 0.26, 0.26, 0.62 * flick, rgb(0xff8c1a), 0, 0);
+        B(-2.42, side * 0.3, 0.38, 0.16, 0.16, 0.5 * flick, rgb(0xffd23e), 0, 0);
+        B(-2.72, side * 0.3, 0.38, 0.09, 0.09, 0.38 * flick, rgb(0x54c8ff), 0, 0);
       }
     }
 

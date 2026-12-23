@@ -43,7 +43,7 @@ export function emitKartFx(game, kart, dt) {
   }
   if (kart.offroad && Math.abs(kart.speed) > 10 && game.rng() < 0.75) {
     game.particles.burst(kart.x - fx * 1.2, kart.y + 0.3, kart.z - fz * 1.2,
-      1, 0xcbb27a, 2.2, 0.5, "dust", 0.26);
+      1, 0xcbb27a, 2.2, 0.5, "dust", 0.15);
   }
   if (kart.scraping && Math.abs(kart.speed) > 12 && game.rng() < 0.8) {
     game.particles.burst(kart.x, kart.y + 0.6, kart.z, 1, 0xffd23e, 5, 0.35, "spark", 0.13);
@@ -69,13 +69,16 @@ export function handleRaceEvents(game, events) {
           game.particles.burst(e.x, e.y, e.z, 14, 0xff8c1a, 9, 0.7, "spark", 0.21);
         }
         if (e.tier !== "light") {
-          game.particles.burst(e.x, e.y - 0.3, e.z, 12, 0xd8c9a8, 5, 0.85, "dust", 0.45);
+          game.particles.burst(e.x, e.y - 0.3, e.z, 10, 0xd8c9a8, 5, 0.85, "dust", 0.26);
         }
         if (e.tier === "heavy" || e.tier === "crash") {
-          game.particles.shockwave(e.x, Math.max(e.a.y, e.b.y), e.z, 0xffd23e, e.tier === "crash" ? 10 : 7.5, 0.75);
-          game.particles.shockwave(e.x, Math.max(e.a.y, e.b.y), e.z, 0xffffff, e.tier === "crash" ? 6.5 : 5, 0.6);
+          game.particles.shockwave(e.x, Math.max(e.a.y, e.b.y), e.z, 0xffd23e, e.tier === "crash" ? 7 : 5.5, 0.75);
+          game.particles.shockwave(e.x, Math.max(e.a.y, e.b.y), e.z, 0xffffff, e.tier === "crash" ? 5 : 4, 0.6);
         }
         if (mine) {
+          if (e.tier === "heavy" || e.tier === "crash") {
+            game.hud.flash(`${e.tier.toUpperCase()}!`, 1.1);
+          }
           game.audio.collision(e.tier);
           game.camera.addTrauma({ light: 0.1, medium: 0.32, heavy: 0.62, crash: 1 }[e.tier]);
           if (e.tier === "crash") flashVignette(game);

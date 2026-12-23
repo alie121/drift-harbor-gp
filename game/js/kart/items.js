@@ -2,7 +2,7 @@
 // star power, lightning, coin magnet) and collectible coin lines. Pickup
 // odds are weighted by race position so trailing karts get comeback tools.
 import { clamp } from "../engine/math.js";
-import { box, coin, disc, ring, star, rgb, shade } from "../engine/mesh.js";
+import { box, coin, disc, ellipsoid, ring, star, rgb, shade } from "../engine/mesh.js";
 import { applyImpact } from "./collision.js";
 
 export const ITEMS = {
@@ -304,14 +304,21 @@ export class ItemSystem {
       const fx = Math.sin(yaw), fz = Math.cos(yaw);
       const at = (d) => [m.x + fx * d, m.z + fz * d];
       let [px, pz] = at(0.2);
-      box(out, px, m.y, pz, 0.9, 0.9, 2.9, rgb(0xf2f2f2), yaw);
-      [px, pz] = at(1.9);
-      box(out, px, m.y, pz, 0.62, 0.62, 0.85, rgb(0xe23b30), yaw);
-      [px, pz] = at(2.55);
-      box(out, px, m.y, pz, 0.3, 0.3, 0.6, rgb(0xe23b30), yaw);
+      ellipsoid(out, px, m.y, pz, 0.46, 0.46, 1.55, rgb(0xf2f2f2), yaw);
+      [px, pz] = at(1.75);
+      ellipsoid(out, px, m.y, pz, 0.34, 0.34, 0.72, rgb(0xe23b30), yaw);
+      [px, pz] = at(0.55);
+      ellipsoid(out, px, m.y + 0.18, pz, 0.47, 0.3, 0.5, shade(rgb(0x3e9bff), 1.1), yaw);
       [px, pz] = at(-1.25);
-      box(out, px, m.y, pz, 0.16, 2.1, 0.9, rgb(0xe23b30), yaw);
-      box(out, px, m.y, pz, 2.2, 0.16, 0.9, rgb(0xe23b30), yaw);
+      box(out, px, m.y, pz, 0.16, 1.8, 0.9, rgb(0xe23b30), yaw);
+      box(out, px, m.y, pz, 1.9, 0.16, 0.9, rgb(0xe23b30), yaw);
+      // Smoke trail: shrinking grey puffs behind the flame.
+      for (let i = 0; i < 3; i++) {
+        const [tx, tz] = at(-3.3 - i * 0.85);
+        const puff = 0.17 + i * 0.06;
+        ellipsoid(out, tx, m.y + Math.sin(time * 7 + i * 1.9) * 0.14, tz,
+          puff, puff * 0.8, puff, shade(rgb(0xd8dee8), 1 - i * 0.13), yaw);
+      }
       [px, pz] = at(-2.0);
       box(out, px, m.y, pz, 0.68, 0.68, 0.8, rgb(0xffa53e), yaw + time * 9);
       [px, pz] = at(-2.75);
