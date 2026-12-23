@@ -35,9 +35,9 @@ const TRACK_ACCENTS = { harbor: "#39c2ff", canyon: "#ffb52e", sky: "#ff7ac0" };
 // Short hub labels: three bold words read at thumbnail size, where the
 // full tagline (kept on the track-select screen) turns to mush.
 const TRACK_SHORT = {
-  harbor: "Flat · wide · fast",
-  canyon: "Tunnel · arch · jump",
-  sky: "Banked · above clouds",
+  harbor: "Flat · fast",
+  canyon: "Tunnel · jump",
+  sky: "Banked · sky",
 };
 
 /** Draw a track outline (minimap) from its control points. */
@@ -128,8 +128,9 @@ export function showTitleScreen(game) {
     card.innerHTML = `
       <div class="cup-icon">${CUP_ICONS[cup.id] || "★"}</div>
       <div class="scope-name">${cup.name}</div>
-      <div class="scope-sub">${cup.tracks.slice(0, 2).map((t) => trackById(t).name.split(" ")[0]).join(" → ")}<br>→ ${trackById(cup.tracks[2]).name.split(" ")[0]}</div>
-      <div class="scope-sub">${cup.laps} laps · ${DIFFICULTY[cup.difficulty].name}</div>`;
+      <div class="scope-route">${cup.tracks.map((t) =>
+        `<span class="route-dot" style="background:${TRACK_ACCENTS[t]}" title="${trackById(t).name}"></span>`).join("<span class=\"route-arrow\">→</span>")}</div>
+      <div class="scope-meta">${cup.laps} LAPS · ${DIFFICULTY[cup.difficulty].name.toUpperCase()}</div>`;
     cupRow.appendChild(card);
     game.menus.register(card, () => {
       game.pending = { mode: "gp", cup };

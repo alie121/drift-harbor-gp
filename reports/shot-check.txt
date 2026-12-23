@@ -1,7 +1,7 @@
 shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome), 1280x720, scenes ?shot=cover|collision|items|scope
 01-cover.png (?shot=cover)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 256002 bytes
+  PASS  size <= 262144 bytes — 254800 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
@@ -39,7 +39,7 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  cover player is 2nd or 3rd — 3rd / 10
 02-collision.png (?shot=collision)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 210550 bytes
+  PASS  size <= 262144 bytes — 210942 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..202,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..202,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..202,86] vs [22,524..250,704]
@@ -82,7 +82,7 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  speedometer dial large enough to read — [22,524..250,704]
 03-items.png (?shot=items)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 186419 bytes
+  PASS  size <= 262144 bytes — 186534 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
@@ -120,10 +120,10 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  items slot shows Missile — Missile
 04-scope.jpg (?shot=scope)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 202984 bytes
+  PASS  size <= 262144 bytes — 206839 bytes
   PASS  hub panel fully in frame — [20,45..382,675]
-  PASS  hub panel fully in frame — [806,16..1260,704]
-  PASS  hub panels cover <= 60% of frame — 58.6%
+  PASS  hub panel fully in frame — [806,35..1260,685]
+  PASS  hub panels cover <= 60% of frame — 56.7%
   PASS  scope hub names DRIFT
   PASS  scope hub names Grand Prix
   PASS  scope hub names Single Race

@@ -214,9 +214,9 @@ export function setupShot(game, name) {
     // Slightly closer to the player and offset toward the camera side
     // of the flight line, so the fat body shows in three-quarter
     // profile instead of a fin-dominated rear view.
-    missile.x = pp.x + (target.x - pp.x) * 0.38 - pfz * 1.45;
-    missile.z = pp.z + (target.z - pp.z) * 0.38 + pfx * 1.45;
-    missile.y = Math.max(pp.y, target.y) + 2.2;
+    missile.x = pp.x + (target.x - pp.x) * 0.44 - pfz * 1.9;
+    missile.z = pp.z + (target.z - pp.z) * 0.44 + pfx * 1.9;
+    missile.y = Math.max(pp.y, target.y) + 2.5;
     missile.heading = Math.atan2(target.x - missile.x, target.z - missile.z);
     missile.target = target;
     game.player.position = 3;

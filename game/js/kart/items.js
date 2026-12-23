@@ -305,39 +305,41 @@ export class ItemSystem {
       const at = (d) => [m.x + fx * d, m.z + fz * d];
       // Fat, long body first: seen from behind (the chase camera) the
       // body must dominate the fins, not the other way round.
-      let [px, pz] = at(0.25);
-      ellipsoid(out, px, m.y, pz, 0.57, 0.57, 2.1, rgb(0xf2f2f2), yaw, 5, 9);
+      let [px, pz] = at(0.3);
+      ellipsoid(out, px, m.y, pz, 0.52, 0.52, 2.45, rgb(0xf2f2f2), yaw, 5, 9);
       // Painted bands around the body.
-      for (const [d, col] of [[1.55, 0xe23b30], [0.2, 0x22364f], [-1.2, 0xe23b30]]) {
+      for (const [d, col] of [[1.9, 0xe23b30], [0.2, 0x22364f], [-1.5, 0xe23b30]]) {
         const [bx, bz] = at(d);
-        ellipsoid(out, bx, m.y, bz, 0.59, 0.59, 0.14, rgb(col), yaw, 5, 9);
+        ellipsoid(out, bx, m.y, bz, 0.54, 0.54, 0.14, rgb(col), yaw, 5, 9);
       }
-      [px, pz] = at(2.55);
-      ellipsoid(out, px, m.y, pz, 0.37, 0.37, 0.95, rgb(0xe23b30), yaw, 5, 9);
-      [px, pz] = at(3.4);
-      ellipsoid(out, px, m.y, pz, 0.17, 0.17, 0.42, rgb(0xffd23e), yaw, 5, 8);
-      [px, pz] = at(0.7);
-      ellipsoid(out, px, m.y + 0.3, pz, 0.45, 0.3, 0.5, shade(rgb(0x3e9bff), 1.1), yaw, 5, 8);
-      // Swept cross fins, angled back like a real rocket — kept smaller
-      // than the body diameter so the silhouette reads "missile".
-      [px, pz] = at(-1.65);
-      box(out, px, m.y, pz, 0.16, 1.45, 0.9, rgb(0xe23b30), yaw, 0.32);
-      box(out, px, m.y, pz, 1.55, 0.16, 0.9, rgb(0xe23b30), yaw, 0, 0.32);
-      // Smoke trail: soft puffs growing and fading behind the flame.
-      for (let i = 0; i < 6; i++) {
-        const [tx, tz] = at(-4.3 - i * 0.85);
-        const puff = 0.2 + i * 0.07;
-        ellipsoid(out, tx, m.y + Math.sin(time * 7 + i * 1.9) * 0.16, tz,
-          puff, puff * 0.78, puff, shade(rgb(0xd8dee8), 1 - i * 0.1), yaw, 5, 8);
+      // Pointed red nose cone in two steps; no canopy and no mid
+      // wings anywhere — nothing on the body may read as an aeroplane.
+      [px, pz] = at(2.95);
+      ellipsoid(out, px, m.y, pz, 0.3, 0.3, 0.8, rgb(0xe23b30), yaw, 5, 9);
+      [px, pz] = at(3.85);
+      ellipsoid(out, px, m.y, pz, 0.1, 0.1, 0.45, rgb(0xffd23e), yaw, 5, 8);
+      // Small swept fins at the very tail only, barely wider than the
+      // body, so the silhouette is unambiguously a kart missile.
+      [px, pz] = at(-2.05);
+      box(out, px, m.y, pz, 0.14, 1.0, 0.7, rgb(0x22364f), yaw, 0.38);
+      box(out, px, m.y, pz, 1.05, 0.14, 0.7, rgb(0x22364f), yaw, 0, 0.38);
+      // Smoke trail: small bright puffs (colour past white so the
+      // shaded side stays vapour-pale, never grey boulders).
+      for (let i = 0; i < 5; i++) {
+        const [tx, tz] = at(-3.6 - i * 0.7);
+        const puff = 0.16 + i * 0.05;
+        ellipsoid(out, tx, m.y + Math.sin(time * 7 + i * 1.9) * 0.12, tz,
+          puff, puff * 0.78, puff, [1.7, 1.78, 1.92], yaw, 5, 8);
       }
-      // Two-stage flame as stretched teardrops, flickering.
+      // Compact two-stage flame, narrower than the body so the white
+      // cylinder and red nose stay the read, not a gold balloon.
       const flick = 0.9 + Math.sin(time * 43) * 0.22;
-      [px, pz] = at(-2.6);
-      ellipsoid(out, px, m.y, pz, 0.46, 0.46, 0.85 * flick, rgb(0xffa53e), yaw, 5, 8);
-      [px, pz] = at(-3.5);
-      ellipsoid(out, px, m.y, pz, 0.28, 0.28, 0.62 * flick, rgb(0xffd23e), yaw, 5, 8);
-      [px, pz] = at(-4.15);
-      ellipsoid(out, px, m.y, pz, 0.14, 0.14, 0.4 * flick, rgb(0x54c8ff), yaw, 5, 8);
+      [px, pz] = at(-2.45);
+      ellipsoid(out, px, m.y, pz, 0.3, 0.3, 0.55 * flick, rgb(0xffa53e), yaw, 5, 8);
+      [px, pz] = at(-3.05);
+      ellipsoid(out, px, m.y, pz, 0.18, 0.18, 0.4 * flick, rgb(0xffd23e), yaw, 5, 8);
+      [px, pz] = at(-3.45);
+      ellipsoid(out, px, m.y, pz, 0.09, 0.09, 0.25 * flick, rgb(0x54c8ff), yaw, 5, 8);
     }
     for (const s of this.slicks) {
       disc(out, s.x, s.y + 0.17, s.z, 1.9, rgb(0x14181f), 16);

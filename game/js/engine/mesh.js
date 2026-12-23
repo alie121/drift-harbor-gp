@@ -153,8 +153,11 @@ export function ellipsoid(out, cx, cy, cz, rx, ry, rz, color, yaw = 0, bands = 6
     const lat1 = -Math.PI / 2 + ((b + 1) / bands) * Math.PI;
     for (let i = 0; i < sides; i++) {
       const lon0 = (i / sides) * Math.PI * 2, lon1 = ((i + 1) / sides) * Math.PI * 2;
+      // Unclamped band shading: cloud colours above 1 (emissive vapour)
+      // must survive, where shade() would clamp them back to grey.
+      const bf = b % 2 ? 0.95 : 1.05;
       quad(out, pt(lat0, lon0), pt(lat1, lon0), pt(lat1, lon1), pt(lat0, lon1),
-        shade(color, b % 2 ? 0.95 : 1.05));
+        [color[0] * bf, color[1] * bf, color[2] * bf]);
     }
   }
 }
