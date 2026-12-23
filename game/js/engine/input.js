@@ -40,9 +40,16 @@ export class Input {
   tapped(action) {
     return (this.bindings[action] || []).some((c) => this.pressed.has(c));
   }
-  /** Raw steering axis -1..1 (left is -1). */
+  /**
+   * Steering axis in heading space. Heading grows toward screen-left for
+   * the chase view (forward is sin/cos of heading), so the left key feeds
+   * a positive value and the right key a negative one; pressing right
+   * then really turns the kart toward the right of the screen.
+   */
   steerAxis() {
-    return (this.held("right") ? 1 : 0) - (this.held("left") ? 1 : 0);
+    const leftward = this.held("left") ? 1 : 0;
+    const rightward = this.held("right") ? 1 : 0;
+    return leftward - rightward;
   }
   endFrame() {
     this.pressed.clear();

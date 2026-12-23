@@ -114,16 +114,14 @@ node main.ts
 
 Screenshots in `screenshots/` are real renders of the game's own code,
 captured from the deterministic scenes in `game/js/screenshots-scene.js`
-(`?shot=cover|collision|items|scope`, fixed seeds). Cover, collision and
-items are staged moments (player 3rd / crash tier / missile in flight
-with a second missile in the slot) driven through the real simulation;
-coin counts progress with the lap (4 → 7 → 9). The scope shot is the
-real title/mode-select hub players navigate — Grand Prix, Single Race,
-Time Trial and Battle, the 3 cups, 3 track maps, 7 items and the
-10-kart grid parked behind the panels. Finish results and cup standings
-remain part of gameplay after every race. `node tools/shot-check.mjs` recaptures all four in headless
-Chrome and checks HUD overlap, panel contrast, kart box sizes and file
-caps, writing `reports/shot-check.txt`.
+(`?shot=cover|items|finish|collision`, fixed seeds), each driven through
+the real simulation and frozen on a race beat. The cover is lap one on
+the harbor straight, pack ahead under the gantry, shield in the slot and
+the lap counter showing. Items is a missile away on lap two. Finish is
+the player crossing the checkered line first on lap three. Collision is
+a canyon crash with the tier flash up. `node tools/shot-check.mjs`
+recaptures all four in headless Chrome and checks HUD overlap, panel
+contrast, kart box sizes and file caps, writing `reports/shot-check.txt`.
 
 ## Rules relied on
 
@@ -134,8 +132,8 @@ the `references` check explicitly allows module scripts and static imports
 inside `game/`. `main.ts` at the repository root hands in `game/`,
 `screenshots/` (3–4 PNG/JPEG, first by name is the cover) and `dossier.json`
 written by `buildDossier`; `vendor/makefun-game.ts` is copied unchanged;
-`LICENSE` is OSI-approved (MIT); screenshots show a track, karts on a grid,
-items, a lap counter and the mode/cup/track scope hub; source is split into files with one clear
+`LICENSE` is OSI-approved (MIT); screenshots show the track, rival karts,
+an item in flight, the lap counter and a first-place finish; source is split into files with one clear
 job each because the judge reads a source outline beside the screenshots.
 Competition opening 2026-12-22T16:00:00Z (RULES.txt); this repository's
 first commit 2026-12-22T16:06:03Z and its GitHub creation 2026-12-22
@@ -163,7 +161,7 @@ reports/                 outline, kit check + shot-check output, playtest record
 tools/shot-check.mjs     headless-Chrome screenshot capture + objective checks
 tools/pack-screenshots.py palette-pack screenshots well under the size cap
 game/js/screenshots-scene.js  deterministic screenshot scenes
-screenshots/             01-cover, 02-collision, 03-items, 04-scope
+screenshots/             01-cover, 02-items, 03-finish, 04-collision
 ```
 
 ## Playtest record

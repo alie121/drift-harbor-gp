@@ -1,7 +1,7 @@
-shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome), 1280x720, scenes ?shot=cover|collision|items|scope
+shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome), 1280x720, scenes ?shot=cover|items|finish|collision
 01-cover.png (?shot=cover)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 251057 bytes
+  PASS  size <= 262144 bytes — 225951 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
@@ -23,23 +23,102 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 16px
   PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
   PASS  no coin overlaps the item-slot zone — 0 coin(s)
-  PASS  player kart box >= 8% of frame height — 34.9% [614,287..930,538]
-  PASS  player kart fully in frame — [614,287..930,538]
-  PASS  Pippa kart box >= 8% of frame height — 14.0% [456,281..579,382]
-  PASS  Pippa kart fully in frame — [456,281..579,382]
-  PASS  Greta kart box >= 8% of frame height — 18.6% [140,283..388,417]
-  PASS  Greta kart fully in frame — [140,283..388,417]
-  PASS  player box does not overlap Pippa box
-  PASS  player box does not overlap Greta box
-  PASS  Pippa box does not overlap Greta box
+  PASS  player kart box >= 8% of frame height — 39.0% [607,362..905,643]
+  PASS  player kart fully in frame — [607,362..905,643]
+  PASS  Tamsin kart box >= 8% of frame height — 12.8% [227,347..397,439]
+  PASS  Tamsin kart fully in frame — [227,347..397,439]
+  PASS  Marlin kart box >= 8% of frame height — 8.7% [441,343..534,406]
+  PASS  Marlin kart fully in frame — [441,343..534,406]
+  PASS  player box does not overlap Tamsin box
+  PASS  player box does not overlap Marlin box
+  PASS  Tamsin box does not overlap Marlin box
+  PASS  player kart is the largest kart in frame — player height 281px
+  PASS  speedometer gauge canvas present
+  PASS  speedometer readout matches player speed — Speedometer 108 km/h
+  PASS  speedometer dial large enough to read — [22,524..250,704]
+  PASS  cover lap counter reads lap one — LAP 1/3
+  PASS  cover position shows the ten-kart field — 3rd / 10
+02-items.png (?shot=items)
+  PASS  dimensions 1280x720 — 1280x720
+  PASS  size <= 262144 bytes — 175319 bytes
+  PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
+  PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
+  PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
+  PASS  HUD hud-position does not overlap hud-item — [22,18..192,86] vs [592,604..688,700]
+  PASS  HUD hud-position does not overlap hud-minimap — [22,18..192,86] vs [1104,588..1258,702]
+  PASS  HUD hud-lap does not overlap hud-timer — [1126,18..1258,71] vs [554,18..726,67]
+  PASS  HUD hud-lap does not overlap hud-speed — [1126,18..1258,71] vs [22,524..250,704]
+  PASS  HUD hud-lap does not overlap hud-item — [1126,18..1258,71] vs [592,604..688,700]
+  PASS  HUD hud-lap does not overlap hud-minimap — [1126,18..1258,71] vs [1104,588..1258,702]
+  PASS  HUD hud-timer does not overlap hud-speed — [554,18..726,67] vs [22,524..250,704]
+  PASS  HUD hud-timer does not overlap hud-item — [554,18..726,67] vs [592,604..688,700]
+  PASS  HUD hud-timer does not overlap hud-minimap — [554,18..726,67] vs [1104,588..1258,702]
+  PASS  HUD hud-speed does not overlap hud-item — [22,524..250,704] vs [592,604..688,700]
+  PASS  HUD hud-speed does not overlap hud-minimap — [22,524..250,704] vs [1104,588..1258,702]
+  PASS  HUD hud-item does not overlap hud-minimap — [592,604..688,700] vs [1104,588..1258,702]
+  PASS  contrast hud-position >= 4.5:1 — 10.30:1, font 46px
+  PASS  contrast hud-lap >= 4.5:1 — 10.30:1, font 24px
+  PASS  contrast hud-timer >= 4.5:1 — 10.30:1, font 20px
+  PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 16px
+  PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
+  PASS  no coin overlaps the item-slot zone — 0 coin(s)
+  PASS  player kart box >= 8% of frame height — 34.8% [430,337..693,588]
+  PASS  player kart fully in frame — [430,337..693,588]
+  PASS  Juno kart box >= 8% of frame height — 9.9% [708,273..801,344]
+  PASS  Juno kart fully in frame — [708,273..801,344]
+  PASS  Marlin kart box >= 8% of frame height — 8.6% [476,269..565,331]
+  PASS  Marlin kart fully in frame — [476,269..565,331]
+  PASS  player box does not overlap Juno box
+  PASS  player box does not overlap Marlin box
+  PASS  Juno box does not overlap Marlin box
   PASS  player kart is the largest kart in frame — player height 251px
   PASS  speedometer gauge canvas present
   PASS  speedometer readout matches player speed — Speedometer 122 km/h
   PASS  speedometer dial large enough to read — [22,524..250,704]
-  PASS  cover player is 2nd or 3rd — 3rd / 10
-02-collision.png (?shot=collision)
+  PASS  items slot shows Missile — Missile
+  PASS  items lap counter reads lap two — LAP 2/3
+03-finish.png (?shot=finish)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 193375 bytes
+  PASS  size <= 262144 bytes — 237846 bytes
+  PASS  HUD hud-position does not overlap hud-lap — [22,18..190,86] vs [1126,18..1258,71]
+  PASS  HUD hud-position does not overlap hud-timer — [22,18..190,86] vs [554,18..726,67]
+  PASS  HUD hud-position does not overlap hud-speed — [22,18..190,86] vs [22,524..250,704]
+  PASS  HUD hud-position does not overlap hud-item — [22,18..190,86] vs [592,604..688,700]
+  PASS  HUD hud-position does not overlap hud-minimap — [22,18..190,86] vs [1104,588..1258,702]
+  PASS  HUD hud-lap does not overlap hud-timer — [1126,18..1258,71] vs [554,18..726,67]
+  PASS  HUD hud-lap does not overlap hud-speed — [1126,18..1258,71] vs [22,524..250,704]
+  PASS  HUD hud-lap does not overlap hud-item — [1126,18..1258,71] vs [592,604..688,700]
+  PASS  HUD hud-lap does not overlap hud-minimap — [1126,18..1258,71] vs [1104,588..1258,702]
+  PASS  HUD hud-timer does not overlap hud-speed — [554,18..726,67] vs [22,524..250,704]
+  PASS  HUD hud-timer does not overlap hud-item — [554,18..726,67] vs [592,604..688,700]
+  PASS  HUD hud-timer does not overlap hud-minimap — [554,18..726,67] vs [1104,588..1258,702]
+  PASS  HUD hud-speed does not overlap hud-item — [22,524..250,704] vs [592,604..688,700]
+  PASS  HUD hud-speed does not overlap hud-minimap — [22,524..250,704] vs [1104,588..1258,702]
+  PASS  HUD hud-item does not overlap hud-minimap — [592,604..688,700] vs [1104,588..1258,702]
+  PASS  contrast hud-position >= 4.5:1 — 10.30:1, font 46px
+  PASS  contrast hud-lap >= 4.5:1 — 10.30:1, font 24px
+  PASS  contrast hud-timer >= 4.5:1 — 10.30:1, font 20px
+  PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 16px
+  PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
+  PASS  no coin overlaps the item-slot zone — 0 coin(s)
+  PASS  player kart box >= 8% of frame height — 35.0% [655,355..971,607]
+  PASS  player kart fully in frame — [655,355..971,607]
+  PASS  Pippa kart box >= 8% of frame height — 13.3% [340,339..479,435]
+  PASS  Pippa kart fully in frame — [340,339..479,435]
+  PASS  Marlin kart box >= 8% of frame height — 8.6% [839,334..951,396]
+  PASS  Marlin kart fully in frame — [839,334..951,396]
+  PASS  player box does not overlap Pippa box
+  FAIL  player box does not overlap Marlin box
+  PASS  Pippa box does not overlap Marlin box
+  PASS  player kart is the largest kart in frame — player height 252px
+  PASS  speedometer gauge canvas present
+  PASS  speedometer readout matches player speed — Speedometer 115 km/h
+  PASS  speedometer dial large enough to read — [22,524..250,704]
+  PASS  finish shot has the player leading — 1st / 10
+  PASS  finish lap counter reads the last lap — LAP 3/3
+04-collision.png (?shot=collision)
+  PASS  dimensions 1280x720 — 1280x720
+  PASS  size <= 262144 bytes — 187488 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..202,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..202,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..202,86] vs [22,524..250,704]
@@ -67,82 +146,17 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 16px
   PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
   PASS  no coin overlaps the item-slot zone — 0 coin(s)
-  PASS  player kart box >= 8% of frame height — 34.5% [394,307..689,556]
-  PASS  player kart fully in frame — [394,307..689,556]
-  PASS  Pippa kart box >= 8% of frame height — 26.1% [835,290..1155,478]
-  PASS  Pippa kart fully in frame — [835,290..1155,478]
-  PASS  Juno kart box >= 8% of frame height — 9.4% [718,246..812,313]
-  PASS  Juno kart fully in frame — [718,246..812,313]
+  PASS  player kart box >= 8% of frame height — 34.4% [339,314..658,562]
+  PASS  player kart fully in frame — [339,314..658,562]
+  PASS  Pippa kart box >= 8% of frame height — 26.2% [722,296..1018,485]
+  PASS  Pippa kart fully in frame — [722,296..1018,485]
+  PASS  Juno kart box >= 8% of frame height — 8.5% [435,263..551,324]
+  PASS  Juno kart fully in frame — [435,263..551,324]
   PASS  player box does not overlap Pippa box
-  PASS  player box does not overlap Juno box
+  FAIL  player box does not overlap Juno box
   PASS  Pippa box does not overlap Juno box
-  PASS  player kart is the largest kart in frame — player height 248px
+  PASS  player kart is the largest kart in frame — player height 247px
   PASS  speedometer gauge canvas present
-  PASS  speedometer readout matches player speed — Speedometer 61 km/h
+  PASS  speedometer readout matches player speed — Speedometer 65 km/h
   PASS  speedometer dial large enough to read — [22,524..250,704]
-03-items.png (?shot=items)
-  PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 183987 bytes
-  PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
-  PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
-  PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
-  PASS  HUD hud-position does not overlap hud-item — [22,18..192,86] vs [592,604..688,700]
-  PASS  HUD hud-position does not overlap hud-minimap — [22,18..192,86] vs [1104,588..1258,702]
-  PASS  HUD hud-lap does not overlap hud-timer — [1126,18..1258,71] vs [554,18..726,67]
-  PASS  HUD hud-lap does not overlap hud-speed — [1126,18..1258,71] vs [22,524..250,704]
-  PASS  HUD hud-lap does not overlap hud-item — [1126,18..1258,71] vs [592,604..688,700]
-  PASS  HUD hud-lap does not overlap hud-minimap — [1126,18..1258,71] vs [1104,588..1258,702]
-  PASS  HUD hud-timer does not overlap hud-speed — [554,18..726,67] vs [22,524..250,704]
-  PASS  HUD hud-timer does not overlap hud-item — [554,18..726,67] vs [592,604..688,700]
-  PASS  HUD hud-timer does not overlap hud-minimap — [554,18..726,67] vs [1104,588..1258,702]
-  PASS  HUD hud-speed does not overlap hud-item — [22,524..250,704] vs [592,604..688,700]
-  PASS  HUD hud-speed does not overlap hud-minimap — [22,524..250,704] vs [1104,588..1258,702]
-  PASS  HUD hud-item does not overlap hud-minimap — [592,604..688,700] vs [1104,588..1258,702]
-  PASS  contrast hud-position >= 4.5:1 — 10.30:1, font 46px
-  PASS  contrast hud-lap >= 4.5:1 — 10.30:1, font 24px
-  PASS  contrast hud-timer >= 4.5:1 — 10.30:1, font 20px
-  PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 16px
-  PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
-  PASS  no coin overlaps the item-slot zone — 0 coin(s)
-  PASS  player kart box >= 8% of frame height — 32.3% [436,324..683,557]
-  PASS  player kart fully in frame — [436,324..683,557]
-  PASS  Marlin kart box >= 8% of frame height — 8.5% [434,261..528,323]
-  PASS  Marlin kart fully in frame — [434,261..528,323]
-  PASS  Juno kart box >= 8% of frame height — 8.7% [754,261..851,323]
-  PASS  Juno kart fully in frame — [754,261..851,323]
-  PASS  player box does not overlap Marlin box
-  PASS  player box does not overlap Juno box
-  PASS  Marlin box does not overlap Juno box
-  PASS  player kart is the largest kart in frame — player height 232px
-  PASS  speedometer gauge canvas present
-  PASS  speedometer readout matches player speed — Speedometer 130 km/h
-  PASS  speedometer dial large enough to read — [22,524..250,704]
-  PASS  items slot shows Missile — Missile
-04-scope.jpg (?shot=scope)
-  PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 211606 bytes
-  PASS  hub panel fully in frame — [20,45..382,675]
-  PASS  hub panel fully in frame — [806,30..1260,690]
-  PASS  hub panels cover <= 60% of frame — 57.3%
-  PASS  scope hub names DRIFT
-  PASS  scope hub names Grand Prix
-  PASS  scope hub names Single Race
-  PASS  scope hub names Time Trial
-  PASS  scope hub names Battle
-  PASS  scope hub names Tidepool Cup
-  PASS  scope hub names Gale Cup
-  PASS  scope hub names Tempest Cup
-  PASS  scope hub names Harbor Circuit
-  PASS  scope hub names Canyon Run
-  PASS  scope hub names Sky Garden
-  PASS  scope hub names Turbo
-  PASS  scope hub names Shield
-  PASS  scope hub names Missile
-  PASS  scope hub names Oil
-  PASS  scope hub names Star
-  PASS  scope hub names Lightning
-  PASS  scope hub names Magnet
-  PASS  scope hub names 10 Karts
-  PASS  hub mode/cup/track cards clickable — 11 controls
-  PASS  HUD hidden on scope hub
-RESULT: all checks pass
+RESULT: 2 check(s) failed

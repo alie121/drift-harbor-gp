@@ -89,6 +89,24 @@ export class Track {
   }
 
 
+  /**
+   * Whether a point lies on the dirt shortcut ribbon (lip included), so
+   * the wall clamp lets karts actually drive the cut instead of fencing
+   * them back onto the main road.
+   */
+  shortcutNear(x, z) {
+    if (!this.shortcut) return false;
+    const sc = this.shortcut;
+    const dx = sc.bx - sc.ax;
+    const dz = sc.bz - sc.az;
+    const spanSq = dx * dx + dz * dz || 1;
+    const along = Math.max(0, Math.min(1,
+      ((x - sc.ax) * dx + (z - sc.az) * dz) / spanSq));
+    const nearX = sc.ax + dx * along;
+    const nearZ = sc.az + dz * along;
+    return Math.hypot(x - nearX, z - nearZ) <= sc.width / 2 + 1.6;
+  }
+
   sampleAt(frac) { return sampleAtTrack(this, frac); }
   nearestIndex(x, z, hint = 0, wide = false) { return nearestTrackIndex(this, x, z, hint, wide); }
   groundAt(x, z, hint) { return groundAtTrack(this, x, z, hint); }

@@ -192,7 +192,9 @@ const SUITE = `(async () => {
   key("keyup", "KeyW");
   key("keydown", "KeyA");
   for (let i = 0; i < 30; i++) game.step(STEP, { throttle: 1, steer: game.input.steerAxis(), drift: false });
-  check("keyboard A steers", game.player.steer < -0.3, game.player.steer.toFixed(2));
+  // Heading grows toward screen-left, so A feeds a positive steer value
+  // and the kart turns toward the left of the chase view.
+  check("keyboard A steers left", game.player.steer > 0.3, game.player.steer.toFixed(2));
   key("keyup", "KeyA");
   game.player.heldItem = "boost";
   key("keydown", "KeyE");

@@ -27,9 +27,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GAME = join(ROOT, "game");
 const SHOTS = [
   { name: "cover", file: "01-cover.png", format: "png" },
-  { name: "collision", file: "02-collision.png", format: "png" },
-  { name: "items", file: "03-items.png", format: "png" },
-  { name: "scope", file: "04-scope.jpg", format: "jpeg" },
+  { name: "items", file: "02-items.png", format: "png" },
+  { name: "finish", file: "03-finish.png", format: "png" },
+  { name: "collision", file: "04-collision.png", format: "png" },
 ];
 const outArg = process.argv.indexOf("--out");
 const OUT = outArg >= 0 ? process.argv[outArg + 1] : join(ROOT, "screenshots");
@@ -232,7 +232,7 @@ function imageSize(buf, format) {
 await cdp("Page.enable");
 await cdp("Emulation.setDeviceMetricsOverride",
   { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-lines.push(`shot-check — headless Chrome (${chromeBin}), 1280x720, scenes ?shot=cover|collision|items|scope`);
+lines.push(`shot-check — headless Chrome (${chromeBin}), 1280x720, scenes ?shot=cover|items|finish|collision`);
 for (const shot of SHOTS) {
   lines.push(`${shot.file} (?shot=${shot.name})`);
   await cdp("Page.navigate", { url: `http://127.0.0.1:${port}/index.html?shot=${shot.name}` });
@@ -283,8 +283,10 @@ for (const shot of SHOTS) {
           `${boxes[i].name} box does not overlap ${boxes[j].name} box`);
       }
     }
-    const playerH = probe.playerBox.y1 - probe.playerBox.y0;
-    check(probe.aiBoxes.every(({ box }) => playerH >= box.y1 - box.y0),
+    const playerH = probe.playerBox ? probe.playerBox.y1 - probe.playerBox.y0 : 0;
+    const rivalsSmaller = probe.aiBoxes.every(
+      ({ box }) => box && playerH >= box.y1 - box.y0);
+    check(Boolean(probe.playerBox) && rivalsSmaller,
       "player kart is the largest kart in frame", `player height ${playerH.toFixed(0)}px`);
   }
   if (shot.name !== "scope") {
@@ -296,12 +298,22 @@ for (const shot of SHOTS) {
       "speedometer dial large enough to read", fmt(sr));
   }
   if (shot.name === "cover") {
-    check(/^(2nd|3rd)\b/.test(probe.positionText), "cover player is 2nd or 3rd",
-      probe.positionText);
+    check(/LAP 1\/3/.test(probe.hud["hud-lap"].text),
+      "cover lap counter reads lap one", probe.hud["hud-lap"].text);
+    check(/\/ 10/.test(probe.positionText),
+      "cover position shows the ten-kart field", probe.positionText);
   }
   if (shot.name === "items") {
     check(probe.itemName.toLowerCase() === "missile", "items slot shows Missile",
       probe.itemName);
+    check(/LAP 2\/3/.test(probe.hud["hud-lap"].text),
+      "items lap counter reads lap two", probe.hud["hud-lap"].text);
+  }
+  if (shot.name === "finish") {
+    check(/^1st\b/.test(probe.positionText),
+      "finish shot has the player leading", probe.positionText);
+    check(/LAP 3\/3/.test(probe.hud["hud-lap"].text),
+      "finish lap counter reads the last lap", probe.hud["hud-lap"].text);
   }
   if (shot.name === "scope") {
     let area = 0;

@@ -204,13 +204,27 @@ export class Kart {
       this.z -= s.nz * sign * over;
       const vn = this.vx * s.nx + this.vz * s.nz;
       if (vn * sign > 0) {
-        // Reflect about 40% of the normal velocity.
-        this.vx -= s.nx * vn * 1.4;
-        this.vz -= s.nz * vn * 1.4;
-        const impact = Math.abs(vn);
-        if (impact > 6) events.push({ type: "wallHit", kart: this, impact });
+        // Scrape, do not bounce: cancel the outward component so the kart
+        // slides along the rail keeping its along-road pace, with a small
+        // inward nudge that walks it back onto the apron.
+        this.vx -= s.nx * (vn + sign * 3.2);
+        this.vz -= s.nz * (vn + sign * 3.2);
+        if (Math.abs(vn) > 6) {
+          events.push({ type: "wallHit", kart: this, impact: Math.abs(vn) });
+        }
       }
-      this.scraping = Math.abs(fSpeed) > 12;
+      this.scraping = Math.abs(fSpeed) > 8;
+      // Nose buried in the rail at walking pace would clamp forever.
+      // While the driver holds the throttle, swing the nose back toward
+      // the road direction and grant enough pace to pull away.
+      if (input.throttle > 0 && Math.abs(this.speed) < 14) {
+        const roadYaw = Math.atan2(s.tx, s.tz);
+        this.heading = wrapAngle(
+          this.heading + wrapAngle(roadYaw - this.heading) * 0.18);
+        this.speed = Math.max(this.speed, 12);
+        this.vx = Math.sin(this.heading) * this.speed - s.nx * sign * 6;
+        this.vz = Math.cos(this.heading) * this.speed - s.nz * sign * 6;
+      }
     }
 
     // Vertical: follow ground, jump ramps launch, gravity lands.

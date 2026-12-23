@@ -91,6 +91,13 @@ export class Race {
 
   updateKartProgress(kart, events) {
     const track = this.track;
+    if (kart.finished) {
+      // The finishing order is frozen at the line: cruising on after the
+      // flag must never rewrite who placed where.
+      const locked = this.laps * track.length + 10000 - kart.finishTime;
+      if (kart.progress < locked) kart.progress = locked;
+      return;
+    }
     const frac = kart.sampleIdx / 288;
     const cp = track.checkpointOf(kart.sampleIdx);
     // Checkpoints must be passed in order; the lap counts at the start line.
@@ -127,8 +134,7 @@ export class Race {
     kart.lastFrac = frac;
     kart.progress += delta * track.length;
     if (kart.finished) {
-      kart.progress = Math.max(kart.progress,
-        this.laps * track.length + 10000 - kart.finishTime);
+      kart.progress = this.laps * track.length + 10000 - kart.finishTime;
     }
     // Wrong way: heading against the track direction for over a second.
     const s = track.samples[kart.sampleIdx];

@@ -33,7 +33,7 @@ export class ChaseCamera {
     this.update(kart, 1, true);
   }
 
-  update(kart, dt, snap = false) {
+  update(kart, dt, snap = false, track = null) {
     this.time += dt;
     // Trauma decays in real time so shake always settles back to centre.
     this.trauma = Math.max(0, this.trauma - 1.7 * dt);
@@ -71,6 +71,21 @@ export class ChaseCamera {
       lerp(this.eye[2], desiredEye[2], k),
     ];
     this.target = [kart.x + bx * 7, kart.y + 1.7, kart.z + bz * 7];
+    // A gantry leg or barrier must never park itself between lens and
+    // kart: when the sprung eye drifts past the apron edge (or the kart
+    // is scraping the rail), pull the eye in close behind the kart.
+    if (track) {
+      const eyeGround = track.groundAt(this.eye[0], this.eye[2], kart.sampleIdx);
+      const apronEdge = track.width / 2 + 3.4;
+      if (Math.abs(eyeGround.lat) > apronEdge || kart.scraping) {
+        const pullIn = kart.scraping ? 6.2 : 7.4;
+        this.eye = [
+          kart.x - bx * pullIn,
+          Math.max(kart.y + 3.6, kart.groundY + 2.4),
+          kart.z - bz * pullIn,
+        ];
+      }
+    }
   }
 
   fov() {

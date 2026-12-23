@@ -294,11 +294,12 @@ export class ItemSystem {
       box(out, b.x, b.y + 1.45 + bob, b.z, 1.02, 1.02, 1.02, rgb(0xffd23e), -b.spin, -0.3);
       star(out, b.x, b.y + 2.6 + bob, b.z, 0.54, 0.2, rgb(0xffffff), b.spin * 1.4);
     }
-    // Coins: big spinning gold discs in lines and arcs.
+    // Coins: kart-scale gold discs hovering just above the tarmac, so a
+    // close one reads as a pickup rather than a wall.
     for (const c of this.track.coins) {
       if (!c.active) continue;
       const bob = Math.sin(time * 2.6 + c.spin) * 0.18;
-      coin(out, c.x, c.y + 1.2 + bob, c.z, 0.72, c.spin + time * 1.2,
+      coin(out, c.x, c.y + 0.72 + bob, c.z, 0.34, c.spin + time * 1.2,
         rgb(0xffd23e), rgb(0xd9940d));
     }
     for (const m of this.missiles) {

@@ -12,7 +12,7 @@ export const TRACKS = [
       [-78, 8, 0], [-98, -38, 0], [-62, -78, 0],
     ],
     itemRows: [0.08, 0.3, 0.52, 0.74, 0.92],
-    boostPads: [{ at: 0.965, lat: 0 }, { at: 0.45, lat: -3 }],
+    boostPads: [{ at: 0.9, lat: 0 }, { at: 0.45, lat: -3 }],
     shortcut: { from: 0.545, to: 0.665 },
     palette: {
       skyTop: [0.16, 0.45, 0.85], skyHorizon: [0.75, 0.9, 1.0],

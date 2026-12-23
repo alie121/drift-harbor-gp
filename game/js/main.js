@@ -89,8 +89,9 @@ export class Game {
     for (let i = 0; i < field; i++) {
       const isPlayer = i === 0;
       const kart = new Kart(RACERS[i], isPlayer ? config.kartType : types[i % 3], isPlayer);
-      // Player starts mid-grid so the cover shows rivals ahead and behind.
-      const slotIndex = config.mode === "timetrial" ? 0 : isPlayer ? 4 : i < 4 ? i : i + 1;
+      // Grid order is field order: the player takes the front-row slot and
+      // the nine rivals queue behind in racer order.
+      const slotIndex = config.mode === "timetrial" ? 0 : i;
       const slot = this.trackObj.gridSlot(slotIndex % 10);
       kart.reset(slot.x, slot.z, slot.y, slot.heading, slot.sampleIdx);
       kart.position = slotIndex + 1;
@@ -157,7 +158,7 @@ export class Game {
     this.race.update(dt, events);
     this.particles.update(dt);
     this.handleEvents(events);
-    this.camera.update(this.player, dt);
+    this.camera.update(this.player, dt, false, this.trackObj);
     this.audio.setEngine(
       clamp(this.player.speed / 52, -0.3, 1.2),
       this.player.drifting, this.player.scraping,
@@ -258,7 +259,7 @@ export class Game {
       this.particles.update(dtReal);
     } else if (this.state === "results") {
       this.particles.update(dtReal);
-      if (this.player) this.camera.update(this.player, dtReal);
+      if (this.player) this.camera.update(this.player, dtReal, false, this.trackObj);
     }
     this.render();
     if (this.hud.root && !this.hud.root.classList.contains("hidden") && this.race && this.player) {
