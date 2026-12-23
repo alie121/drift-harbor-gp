@@ -1,7 +1,7 @@
 shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome), 1280x720, scenes ?shot=cover|collision|items|scope
 01-cover.png (?shot=cover)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 248009 bytes
+  PASS  size <= 262144 bytes — 248793 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
@@ -23,23 +23,23 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 16px
   PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
   PASS  no coin overlaps the item-slot zone — 0 coin(s)
-  PASS  player kart box >= 8% of frame height — 33.7% [617,288..924,531]
-  PASS  player kart fully in frame — [617,288..924,531]
-  PASS  Pippa kart box >= 8% of frame height — 13.9% [461,281..580,381]
-  PASS  Pippa kart fully in frame — [461,281..580,381]
-  PASS  Greta kart box >= 8% of frame height — 12.7% [926,281..1122,372]
-  PASS  Greta kart fully in frame — [926,281..1122,372]
+  PASS  player kart box >= 8% of frame height — 34.9% [614,287..930,538]
+  PASS  player kart fully in frame — [614,287..930,538]
+  PASS  Pippa kart box >= 8% of frame height — 14.0% [456,281..579,382]
+  PASS  Pippa kart fully in frame — [456,281..579,382]
+  PASS  Greta kart box >= 8% of frame height — 18.6% [140,283..388,417]
+  PASS  Greta kart fully in frame — [140,283..388,417]
   PASS  player box does not overlap Pippa box
   PASS  player box does not overlap Greta box
   PASS  Pippa box does not overlap Greta box
-  PASS  player kart is the largest kart in frame — player height 243px
+  PASS  player kart is the largest kart in frame — player height 251px
   PASS  speedometer gauge canvas present
   PASS  speedometer readout matches player speed — Speedometer 122 km/h
   PASS  speedometer dial large enough to read — [22,524..250,704]
   PASS  cover player is 2nd or 3rd — 3rd / 10
 02-collision.png (?shot=collision)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 197307 bytes
+  PASS  size <= 262144 bytes — 193139 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..202,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..202,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..202,86] vs [22,524..250,704]
@@ -67,16 +67,16 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 16px
   PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
   PASS  no coin overlaps the item-slot zone — 0 coin(s)
-  PASS  player kart box >= 8% of frame height — 37.7% [495,304..799,575]
-  PASS  player kart fully in frame — [495,304..799,575]
-  PASS  Pippa kart box >= 8% of frame height — 27.9% [806,304..1085,505]
-  PASS  Pippa kart fully in frame — [806,304..1085,505]
-  PASS  Juno kart box >= 8% of frame height — 8.7% [395,311..475,374]
-  PASS  Juno kart fully in frame — [395,311..475,374]
+  PASS  player kart box >= 8% of frame height — 34.5% [394,307..689,556]
+  PASS  player kart fully in frame — [394,307..689,556]
+  PASS  Pippa kart box >= 8% of frame height — 26.2% [836,290..1157,478]
+  PASS  Pippa kart fully in frame — [836,290..1157,478]
+  PASS  Juno kart box >= 8% of frame height — 9.5% [720,246..817,314]
+  PASS  Juno kart fully in frame — [720,246..817,314]
   PASS  player box does not overlap Pippa box
   PASS  player box does not overlap Juno box
   PASS  Pippa box does not overlap Juno box
-  PASS  player kart is the largest kart in frame — player height 271px
+  PASS  player kart is the largest kart in frame — player height 248px
   PASS  speedometer gauge canvas present
   PASS  speedometer readout matches player speed — Speedometer 61 km/h
   PASS  speedometer dial large enough to read — [22,524..250,704]

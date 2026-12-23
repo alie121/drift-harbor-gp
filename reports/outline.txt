@@ -18,7 +18,7 @@ game/js/modes/race-flow.js  7890 bytes  186 lines  decl: beginPendingRace, start
 game/js/race/race.js  4920 bytes  148 lines  decl: Race
 game/js/race/scoring.js  441 bytes  12 lines  decl: GP_POINTS, pointsFor, cupStandings
 game/js/save.js  1544 bytes  56 lines  decl: defaultSave, loadSave, storeSave, resetSave
-game/js/screenshots-scene.js  13257 bytes  304 lines  decl: setupShot
+game/js/screenshots-scene.js  14365 bytes  327 lines  decl: setupShot
 game/js/track/checkpoints.js  3167 bytes  83 lines  decl: TRACK_SAMPLES, catmullRomPoint, sampleAtTrack, nearestTrackIndex, groundAtTrack, gridSlotAt, checkpointOfIndex
 game/js/track/geometry.js  15247 bytes  317 lines  decl: buildTrackGeometry
 game/js/track/scenery.js  28150 bytes  526 lines  decl: buildTrackProps
