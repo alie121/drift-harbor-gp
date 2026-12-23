@@ -220,10 +220,11 @@ export function buildTrackProps(track, out, rng) {
             ellipsoid(out, wx, y - 9.4, wz, 1.7, 0.8, 1.7, rgb(0xffffff), 0, 5, 8);
           }
         } else if (roll < 0.58) {
-          // Cloud puff cluster.
-          ellipsoid(out, x, y + 1.4, z, 3.1, 1.5, 2.4, rgb(0xffffff), rng() * 3, 6, 9);
-          ellipsoid(out, x + 2.4, y + 1.0, z + 0.6, 2.0, 1.15, 1.7, rgb(0xf2f8ff), rng() * 3, 5, 8);
-          ellipsoid(out, x - 2.3, y + 0.9, z - 0.4, 1.8, 1.0, 1.5, rgb(0xeaf4ff), rng() * 3, 5, 8);
+          // Cloud puff cluster: flat-bottomed and lifted, so a cluster
+          // near the camera reads as vapour, not a dark rock.
+          ellipsoid(out, x, y + 2.7, z, 2.7, 0.85, 2.1, rgb(0xffffff), rng() * 3, 5, 8);
+          ellipsoid(out, x + 2.1, y + 2.4, z + 0.6, 1.7, 0.65, 1.5, rgb(0xf2f8ff), rng() * 3, 5, 8);
+          ellipsoid(out, x - 2.0, y + 2.3, z - 0.4, 1.5, 0.6, 1.3, rgb(0xeaf4ff), rng() * 3, 5, 8);
         } else if (roll < 0.8) {
           // Giant flower with petals.
           const petal = pick([0xff5d8f, 0xffd23e, 0x9b7bff, 0xff8c5a, 0x5ac8fa]);
@@ -494,8 +495,10 @@ export function buildTrackProps(track, out, rng) {
         box(out, x, baseY + h * 0.45, z, 70 + rng2() * 38, 3.2, 50,
           shade(tier, 0.88), a + 0.03);
       } else if (kind === "sky") {
-        ellipsoid(out, x, baseY + h * 0.55, z, 42 + rng2() * 24, h * 0.42,
-          34 + rng2() * 18, mixCol(rgb(0xffffff), track.palette.fog, layer * 0.22), a, 6, 10);
+        // Flat distant cloud banks: thin ellipsoids so the shaded
+        // underside never looms as a dark rock over the track.
+        ellipsoid(out, x, baseY + h * 0.72, z, 42 + rng2() * 24, h * 0.24,
+          34 + rng2() * 18, mixCol(rgb(0xffffff), track.palette.fog, layer * 0.22), a, 5, 8);
         cone(out, x, baseY - 4, z, 30 + rng2() * 16, h * 0.8, tier, 8);
       } else {
         cone(out, x, baseY, z, 58 + rng2() * 36, h, tier, 8);

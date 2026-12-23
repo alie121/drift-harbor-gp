@@ -11,11 +11,11 @@ import { formatTime } from "../engine/math.js";
 /** The four race modes plus options, as data the hub renders from. */
 export const GRAND_PRIX = {
   id: "gp", label: "Grand Prix",
-  sub: `${CUP_COUNT} cups × ${TRACK_COUNT} tracks · points for 10 places`,
+  sub: `${CUP_COUNT} cups · points down to 10th`,
 };
 export const SINGLE_RACE = {
   id: "single", label: "Single Race",
-  sub: "Pick a track, laps, rivals and difficulty",
+  sub: "Track · laps · rivals · difficulty",
 };
 export const TIME_TRIAL = {
   id: "timetrial", label: "Time Trial",
@@ -23,7 +23,7 @@ export const TIME_TRIAL = {
 };
 export const BATTLE = {
   id: "battle", label: "Battle",
-  sub: "3 minutes — hits cost points, most points wins",
+  sub: "3 min · most points wins",
 };
 export const GAME_MODES = [GRAND_PRIX, SINGLE_RACE, TIME_TRIAL, BATTLE];
 export const MODE_COUNT = GAME_MODES.length;
@@ -32,6 +32,13 @@ export const RACER_COUNT = RACERS.length;
 
 const CUP_ICONS = { tidepool: "◍", gale: "≋", tempest: "⚡" };
 const TRACK_ACCENTS = { harbor: "#39c2ff", canyon: "#ffb52e", sky: "#ff7ac0" };
+// Short hub labels: three bold words read at thumbnail size, where the
+// full tagline (kept on the track-select screen) turns to mush.
+const TRACK_SHORT = {
+  harbor: "Flat · wide · fast",
+  canyon: "Tunnel · arch · jump",
+  sky: "Banked · above clouds",
+};
 
 /** Draw a track outline (minimap) from its control points. */
 function drawTrackMap(canvas, def) {
@@ -94,7 +101,7 @@ export function showTitleScreen(game) {
     { ...SINGLE_RACE, action: () => showSingleSetup(game) },
     { ...TIME_TRIAL, action: () => showTrackSelect(game, "timetrial") },
     { ...BATTLE, action: () => showTrackSelect(game, "battle") },
-    { label: "Options", sub: "Difficulty, camera, volume, keys",
+    { label: "Options", sub: "Difficulty · camera · keys",
       action: () => game.showOptions() },
   ]);
   const note = document.createElement("div");
@@ -121,7 +128,7 @@ export function showTitleScreen(game) {
     card.innerHTML = `
       <div class="cup-icon">${CUP_ICONS[cup.id] || "★"}</div>
       <div class="scope-name">${cup.name}</div>
-      <div class="scope-sub">${cup.tracks.map((t) => trackById(t).name.split(" ")[0]).join(" → ")}</div>
+      <div class="scope-sub">${cup.tracks.slice(0, 2).map((t) => trackById(t).name.split(" ")[0]).join(" → ")}<br>→ ${trackById(cup.tracks[2]).name.split(" ")[0]}</div>
       <div class="scope-sub">${cup.laps} laps · ${DIFFICULTY[cup.difficulty].name}</div>`;
     cupRow.appendChild(card);
     game.menus.register(card, () => {
@@ -142,14 +149,14 @@ export function showTitleScreen(game) {
     card.className = "scope-card track-card";
     card.innerHTML = `<div class="scope-name">${def.name}</div>`;
     const canvas = document.createElement("canvas");
-    canvas.width = 124;
-    canvas.height = 66;
+    canvas.width = 136;
+    canvas.height = 72;
     canvas.className = "track-map";
     card.appendChild(canvas);
     drawTrackMap(canvas, def);
     const sub = document.createElement("div");
     sub.className = "scope-sub";
-    sub.textContent = def.tagline.split(" — ")[0];
+    sub.textContent = TRACK_SHORT[def.id] || def.tagline.split(" — ")[0];
     card.appendChild(sub);
     trackRow.appendChild(card);
     game.menus.register(card, () => {
@@ -188,6 +195,15 @@ export function showTitleScreen(game) {
     dot.style.background = `#${racer.color.toString(16).padStart(6, "0")}`;
     gridRow.appendChild(dot);
   }
+  // Results strip: the player's best cup points total, so the hub
+  // carries a standings/record cue without a separate finish shot.
+  const record = document.createElement("div");
+  record.className = "cup-record";
+  const bestCup = Math.max(0, ...Object.values(game.save.cups || {}));
+  record.textContent = bestCup > 0
+    ? `★ Cup record: ${bestCup} pts — beat it!`
+    : "★ Finish a cup to set your record";
+  right.appendChild(record);
   game.menus.select(0);
   game.audio.startMusic("title");
 }

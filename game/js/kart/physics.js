@@ -2,7 +2,7 @@
 // mini-boost tiers, grip model, off-road slowdown, boost pads, jump air time.
 import { clamp, wrapAngle } from "../engine/math.js";
 import {
-  box, ball, wheel, tube, torus, wedge, ellipse, star, rgb, shade,
+  box, ball, wheel, tube, torus, wedge, ellipse, ellipsoid, star, rgb, shade,
 } from "../engine/mesh.js";
 
 export const KART_TYPES = {
@@ -369,10 +369,17 @@ export class Kart {
       tube(out, at(-1.45, side * 0.3, 0.42), p, 0.15 * S, rgb(0x9aa4b0), 8);
       ball(out, p[0], p[1], p[2], 0.11 * S, rgb(0x10131a), 5, 8);
       if (this.boostTimer > 0 || starOn) {
+        // Teardrop flames (stretched ellipsoids), not hanging boxes:
+        // fat orange root, yellow core, blue tip, flickering in length.
         const flick = 0.85 + Math.sin(time * 41 + side * 2 + this.id) * 0.3;
-        B(-2.12, side * 0.3, 0.42, 0.26, 0.26, 0.62 * flick, rgb(0xff8c1a), 0, 0);
-        B(-2.5, side * 0.3, 0.42, 0.16, 0.16, 0.5 * flick, rgb(0xffd23e), 0, 0);
-        B(-2.8, side * 0.3, 0.42, 0.09, 0.09, 0.38 * flick, rgb(0x54c8ff), 0, 0);
+        for (const [back, r, len, col] of [
+          [2.1, 0.16, 0.45, 0xff8c1a], [2.48, 0.105, 0.36, 0xffd23e],
+          [2.78, 0.055, 0.26, 0x54c8ff],
+        ]) {
+          const fp = at(-back, side * 0.3, 0.42);
+          ellipsoid(out, fp[0], fp[1], fp[2], r * S, r * S, len * flick * S,
+            rgb(col), yaw, 5, 8);
+        }
       }
     }
 

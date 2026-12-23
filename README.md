@@ -158,6 +158,7 @@ game/js/main.js          boot, fixed-step loop, rendering
 serve.ts                 local static server for game/ (Node, no deps)
 reports/                 outline, kit check + shot-check output, playtest record
 tools/shot-check.mjs     headless-Chrome screenshot capture + objective checks
+tools/pack-screenshots.py palette-pack screenshots well under the size cap
 game/js/screenshots-scene.js  deterministic screenshot scenes
 screenshots/             01-cover, 02-collision, 03-items, 04-scope
 ```
