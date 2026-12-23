@@ -111,14 +111,14 @@ node main.ts
 
 Screenshots in `screenshots/` are real renders of the game's own code,
 captured from the deterministic scenes in `game/js/screenshots-scene.js`
-(`?shot=cover|collision|items|finish`, fixed seeds). The finish shot is a
-**staged result**: a scripted completed race (player 1st, total 0:57.2,
-best lap 0:18.4 over 3 laps, 7 collisions) frozen for the camera, not a
-playtest outcome — the recorded playtest below finished 9th with an 18.3 s
-best lap. Cover, collision and items
-shots are likewise staged moments (player 3rd / crash tier / missile in
-flight with a second missile in the slot) driven through the real
-simulation. `node tools/shot-check.mjs` recaptures all four in headless
+(`?shot=cover|collision|items|scope`, fixed seeds). Cover, collision and
+items are staged moments (player 3rd / crash tier / missile in flight
+with a second missile in the slot) driven through the real simulation;
+coin counts progress with the lap (4 → 7 → 9). The scope shot is the
+real title/mode-select hub players navigate — Grand Prix, Single Race,
+Time Trial and Battle, the 3 cups, 3 track maps, 7 items and the
+10-kart grid parked behind the panels. Finish results and cup standings
+remain part of gameplay after every race. `node tools/shot-check.mjs` recaptures all four in headless
 Chrome and checks HUD overlap, panel contrast, kart box sizes and file
 caps, writing `reports/shot-check.txt`.
 
@@ -132,7 +132,7 @@ inside `game/`. `main.ts` at the repository root hands in `game/`,
 `screenshots/` (3–4 PNG/JPEG, first by name is the cover) and `dossier.json`
 written by `buildDossier`; `vendor/makefun-game.ts` is copied unchanged;
 `LICENSE` is OSI-approved (MIT); screenshots show a track, karts on a grid,
-items, a lap counter and a finish; source is split into files with one clear
+items, a lap counter and the mode/cup/track scope hub; source is split into files with one clear
 job each because the judge reads a source outline beside the screenshots.
 Competition opening 2026-12-22T16:00:00Z (RULES.txt); this repository's
 first commit 2026-12-22T16:06:03Z and its GitHub creation 2026-12-22
@@ -159,7 +159,7 @@ serve.ts                 local static server for game/ (Node, no deps)
 reports/                 outline, kit check + shot-check output, playtest record
 tools/shot-check.mjs     headless-Chrome screenshot capture + objective checks
 game/js/screenshots-scene.js  deterministic screenshot scenes
-screenshots/             01-cover, 02-collision, 03-items, 04-finish
+screenshots/             01-cover, 02-collision, 03-items, 04-scope
 ```
 
 ## Playtest record

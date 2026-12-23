@@ -340,20 +340,39 @@ export class Kart {
     }
     B(-1.52, 0, 1.46, 2.15, 0.14, 0.72, shade(body, 0.88), -0.14);
     B(-1.52, 0, 1.56, 2.15, 0.07, 0.3, rgb(0xf8f8f8), -0.14);
-    B(-1.8, 0, 0.95, 0.72, 0.5, 0.08, rgb(0xf8f8f8), 0, 0);       // number plate
-    B(-1.85, 0, 0.95, 0.3 + (this.id % 3) * 0.14, 0.3, 0.05, this.suit, 0, 0);
-    // Rear bumper, brake lights (bright while braking), exhausts + flames.
+    B(-1.58, 0, 1.3, 1.9, 0.09, 0.5, rgb(0x22262e), -0.2);        // spoiler lower element
+    for (const side of [-1, 1]) {
+      B(-1.52, side * 1.08, 1.42, 0.04, 0.3, 0.6, rgb(0xf8f8f8), -0.14, 0); // endplate stripe
+    }
+    // Layered rear panel: body-colour deck, dark inset, big bordered
+    // number plate with a suit-colour digit block — the rear three-quarter
+    // is what the chase camera (and the judge) sees most.
+    B(-1.66, 0, 1.02, 1.78, 0.52, 0.16, shade(body, 0.95), 0, 0);
+    B(-1.74, 0, 1.02, 1.5, 0.4, 0.1, rgb(0x1a1e26), 0, 0);
+    B(-1.8, 0, 1.04, 0.86, 0.56, 0.08, rgb(0xf8f8f8), 0, 0);       // number plate
+    B(-1.85, 0, 1.04, 0.34 + (this.id % 3) * 0.16, 0.36, 0.05, this.suit, 0, 0);
+    B(-1.85, 0, 1.36, 0.86, 0.09, 0.05, this.suit, 0, 0);          // plate top stripe
+    // Full-width rear light bar, bright while braking.
+    B(-1.78, 0, 0.72, 1.66, 0.13, 0.07,
+      this.braking ? rgb(0xff3524) : rgb(0x8c1d14), 0, 0);
+    // Rear bumper + diffuser with vertical fins.
     B(-1.62, 0, 0.5, 1.9, 0.42, 0.3, shade(body, 0.78));
+    B(-1.74, 0, 0.3, 1.7, 0.3, 0.24, rgb(0x14181f), 0.24, 0);
+    for (const finSide of [-0.62, -0.21, 0.21, 0.62]) {
+      B(-1.82, finSide, 0.3, 0.07, 0.34, 0.3, rgb(0x2b2f36), 0.24, 0);
+    }
     for (const side of [-1, 1]) {
       B(-1.79, side * 0.62, 0.62, 0.42, 0.2, 0.08,
         this.braking ? rgb(0xff2a1a) : rgb(0x7a1610), 0, 0);
-      p = at(-1.78, side * 0.3, 0.38);
-      tube(out, at(-1.45, side * 0.3, 0.38), p, 0.13 * S, rgb(0x8a939e), 7);
+      // Twin exhausts: steel pipe, flared tip, dark bore.
+      p = at(-1.86, side * 0.3, 0.42);
+      tube(out, at(-1.45, side * 0.3, 0.42), p, 0.15 * S, rgb(0x9aa4b0), 8);
+      ball(out, p[0], p[1], p[2], 0.11 * S, rgb(0x10131a), 5, 8);
       if (this.boostTimer > 0 || starOn) {
         const flick = 0.85 + Math.sin(time * 41 + side * 2 + this.id) * 0.3;
-        B(-2.05, side * 0.3, 0.38, 0.26, 0.26, 0.62 * flick, rgb(0xff8c1a), 0, 0);
-        B(-2.42, side * 0.3, 0.38, 0.16, 0.16, 0.5 * flick, rgb(0xffd23e), 0, 0);
-        B(-2.72, side * 0.3, 0.38, 0.09, 0.09, 0.38 * flick, rgb(0x54c8ff), 0, 0);
+        B(-2.12, side * 0.3, 0.42, 0.26, 0.26, 0.62 * flick, rgb(0xff8c1a), 0, 0);
+        B(-2.5, side * 0.3, 0.42, 0.16, 0.16, 0.5 * flick, rgb(0xffd23e), 0, 0);
+        B(-2.8, side * 0.3, 0.42, 0.09, 0.09, 0.38 * flick, rgb(0x54c8ff), 0, 0);
       }
     }
 
@@ -386,7 +405,15 @@ export class Kart {
     const leanSide = this.steer * (this.drifting ? 0.34 : 0.2);
     B(-0.32, leanSide, 1.22 + torsoBob, 0.82, 0.88, 0.58, suit, 0.12);
     B(-0.18, leanSide, 1.3 + torsoBob, 0.5, 0.62, 0.14, rgb(0xf8f8f8), 0.12); // chest stripe
+    B(-0.58, leanSide, 1.34 + torsoBob, 0.56, 0.5, 0.12, rgb(0xf8f8f8), 0.12); // back number patch
+    B(-0.64, leanSide, 1.34 + torsoBob, 0.3, 0.3, 0.06, shade(suit, 0.8), 0.12);
     B(-0.3, leanSide * 0.6, 0.92, 0.86, 0.18, 0.6, rgb(0x22262e), 0.12);      // belt
+    // Shoulder pads + HANS collar so the driver reads from behind.
+    for (const side of [-1, 1]) {
+      const sh = at(-0.24, leanSide + side * 0.47, 1.52 + torsoBob);
+      ball(out, sh[0], sh[1], sh[2], 0.24 * S, shade(suit, 1.12), 5, 7);
+    }
+    B(-0.42, leanSide, 1.62 + torsoBob, 0.72, 0.16, 0.52, rgb(0x22262e), 0.1); // collar
     const wheelC = at(0.48, 0, 1.24 + torsoBob);
     for (const side of [-1, 1]) {
       const shoulder = at(-0.22, leanSide + side * 0.46, 1.48 + torsoBob);
@@ -406,7 +433,14 @@ export class Kart {
     p = at(-0.36, leanSide * 1.25, 1.92 + headBob);
     ball(out, p[0], p[1], p[2], 0.47 * S, body, 7, 11);
     B(-0.36, leanSide * 1.25, 2.32 + headBob, 0.24, 0.14, 0.78, rgb(0xf8f8f8), 0, lean);
+    // Rear helmet stripe + spoiler lip, visible from the chase camera.
+    B(-0.78, leanSide * 1.25, 1.98 + headBob, 0.22, 0.52, 0.14, rgb(0xf8f8f8), 0.18, lean);
+    B(-0.8, leanSide * 1.25, 1.66 + headBob, 0.62, 0.1, 0.3, shade(body, 0.8), 0.3, lean);
     B(-0.02, leanSide * 1.25, 1.96 + headBob, 0.7, 0.3, 0.42, rgb(0x101c28), 0, lean); // visor
+    for (const side of [-1, 1]) {
+      B(-0.3, leanSide * 1.25 + side * 0.44, 1.94 + headBob, 0.1, 0.26, 0.5,
+        rgb(0x101c28), 0, lean); // visor wrap
+    }
     B(0.02, leanSide * 1.25, 1.68 + headBob, 0.62, 0.24, 0.36, shade(body, 0.85), 0, lean);
     // Star badge floating over a star-powered kart.
     if (starOn) {

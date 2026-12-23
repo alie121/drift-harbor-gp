@@ -49,6 +49,18 @@ export class Menus {
     this.select(0);
   }
 
+  /** Register an extra clickable card (cup/track scope cards) for keyboard nav. */
+  register(el, action) {
+    const index = this.buttons.length;
+    el.addEventListener("click", () => {
+      this.audio?.unlock();
+      this.audio?.click();
+      action();
+    });
+    el.addEventListener("mouseenter", () => this.select(index));
+    this.buttons.push({ el, action });
+  }
+
   select(i) {
     this.selected = i;
     this.buttons.forEach((b, k) => b.el.classList.toggle("selected", k === i));

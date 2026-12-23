@@ -1,36 +1,194 @@
-// menu-screens.js — title, cup, track, single-race setup and kart-select
-// screens that fill in the pending race configuration.
-import { TRACKS, CUPS, trackById } from "../track/tracks.js";
+// menu-screens.js — title/mode-select hub, cup, track, single-race setup and
+// kart-select screens that fill in the pending race configuration. The hub
+// is the game's front door: every mode, cup, track, item and the full
+// 10-kart grid are visible (and clickable) on one screen.
+import { TRACKS, CUPS, TRACK_COUNT, CUP_COUNT, trackById } from "../track/tracks.js";
 import { DIFFICULTY } from "../kart/ai.js";
-import { KART_TYPES } from "../kart/physics.js";
+import { Kart, RACERS, KART_TYPES } from "../kart/physics.js";
+import { ITEMS } from "../kart/items.js";
 import { formatTime } from "../engine/math.js";
+
+/** The four race modes plus options, as data the hub renders from. */
+export const GRAND_PRIX = {
+  id: "gp", label: "Grand Prix",
+  sub: `${CUP_COUNT} cups × ${TRACK_COUNT} tracks · points for 10 places`,
+};
+export const SINGLE_RACE = {
+  id: "single", label: "Single Race",
+  sub: "Pick a track, laps, rivals and difficulty",
+};
+export const TIME_TRIAL = {
+  id: "timetrial", label: "Time Trial",
+  sub: "Solo against your own ghost",
+};
+export const BATTLE = {
+  id: "battle", label: "Battle",
+  sub: "3 minutes — hits cost points, most points wins",
+};
+export const GAME_MODES = [GRAND_PRIX, SINGLE_RACE, TIME_TRIAL, BATTLE];
+export const MODE_COUNT = GAME_MODES.length;
+export const ITEM_COUNT = Object.keys(ITEMS).length;
+export const RACER_COUNT = RACERS.length;
+
+const CUP_ICONS = { tidepool: "◍", gale: "≋", tempest: "⚡" };
+const TRACK_ACCENTS = { harbor: "#39c2ff", canyon: "#ffb52e", sky: "#ff7ac0" };
+
+/** Draw a track outline (minimap) from its control points. */
+function drawTrackMap(canvas, def) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const xs = def.points.map((p) => p[0]), zs = def.points.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  const scale = Math.min((W - 16) / (maxX - minX), (H - 16) / (maxZ - minZ));
+  const px = (x) => W / 2 + (x - (minX + maxX) / 2) * scale;
+  const pz = (z) => H / 2 + (z - (minZ + maxZ) / 2) * scale;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  def.points.forEach(([x, z], i) => {
+    if (i === 0) ctx.moveTo(px(x), pz(z)); else ctx.lineTo(px(x), pz(z));
+  });
+  ctx.closePath();
+  ctx.strokeStyle = "rgba(255,255,255,.9)";
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.strokeStyle = TRACK_ACCENTS[def.id] || "#ffd23e";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  // Start/finish dot on the first control point.
+  ctx.beginPath();
+  ctx.arc(px(def.points[0][0]), pz(def.points[0][1]), 4, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffd23e";
+  ctx.fill();
+}
 
 export function showTitleScreen(game) {
   game.state = "title";
   game.hud.hide();
   game.trackObj = game.track("harbor");
-  game.karts = null;
   game.race = null;
-  const panel = game.menus.panel(`
-    <div class="game-title">DRIFT HARBOR GP</div>
-    <div class="game-subtitle">10 karts · 3 tracks · 7 items · coins · 3 cups</div>`);
-  game.menus.buttonList(panel, [
-    { label: "Grand Prix", sub: "Three cups, three tracks each, points for 10 places",
-      action: () => showCupSelect(game) },
-    { label: "Single Race", sub: "Pick a track, laps, rivals and difficulty",
-      action: () => showSingleSetup(game) },
-    { label: "Time Trial", sub: "Solo against your own ghost",
-      action: () => showTrackSelect(game, "timetrial") },
-    { label: "Battle", sub: "3 minutes — hits cost points, most points wins",
-      action: () => showTrackSelect(game, "battle") },
+  game.items = null;
+  // The full 10-kart grid parked behind the hub: the scope is the backdrop.
+  game.karts = RACERS.map((racer, i) => {
+    const kart = new Kart(racer, ["light", "balanced", "heavy"][i % 3], i === 0);
+    const slot = game.trackObj.gridSlot(i);
+    kart.reset(slot.x, slot.z, slot.y, slot.heading, slot.sampleIdx);
+    kart.position = i + 1;
+    return kart;
+  });
+  game.player = game.karts[0];
+  game.menus.clear();
+  const hub = document.createElement("div");
+  hub.className = "hub";
+  game.menus.root.appendChild(hub);
+
+  // Left panel: title + the mode list (keyboard navigable).
+  const left = document.createElement("div");
+  left.className = "panel hub-left";
+  left.innerHTML = `
+    <div class="game-title">DRIFT<br>HARBOR GP</div>
+    <div class="game-subtitle">${RACER_COUNT} karts · ${TRACK_COUNT} tracks · ${ITEM_COUNT} items · ${CUP_COUNT} cups</div>`;
+  hub.appendChild(left);
+  game.menus.buttonList(left, [
+    { ...GRAND_PRIX, action: () => showCupSelect(game) },
+    { ...SINGLE_RACE, action: () => showSingleSetup(game) },
+    { ...TIME_TRIAL, action: () => showTrackSelect(game, "timetrial") },
+    { ...BATTLE, action: () => showTrackSelect(game, "battle") },
     { label: "Options", sub: "Difficulty, camera, volume, keys",
       action: () => game.showOptions() },
   ]);
   const note = document.createElement("div");
   note.className = "menu-note";
-  note.innerHTML = "Click to start · Drive <b>WASD / arrows</b> · Drift <b>Shift</b> · " +
+  note.innerHTML = "Drive <b>WASD / arrows</b> · Drift <b>Shift</b> · " +
     "Item <b>E</b> · Camera <b>C</b> · Pause <b>Esc</b>";
-  panel.appendChild(note);
+  left.appendChild(note);
+
+  // Right panel: cups, tracks, items and the grid — every card clickable.
+  const right = document.createElement("div");
+  right.className = "panel hub-right";
+  hub.appendChild(right);
+
+  const cupHead = document.createElement("div");
+  cupHead.className = "hub-head";
+  cupHead.textContent = `${CUP_COUNT} Grand Prix Cups`;
+  right.appendChild(cupHead);
+  const cupRow = document.createElement("div");
+  cupRow.className = "scope-row";
+  right.appendChild(cupRow);
+  for (const cup of CUPS) {
+    const card = document.createElement("button");
+    card.className = "scope-card cup-card";
+    card.innerHTML = `
+      <div class="cup-icon">${CUP_ICONS[cup.id] || "★"}</div>
+      <div class="scope-name">${cup.name}</div>
+      <div class="scope-sub">${cup.tracks.map((t) => trackById(t).name.split(" ")[0]).join(" → ")}</div>
+      <div class="scope-sub">${cup.laps} laps · ${DIFFICULTY[cup.difficulty].name}</div>`;
+    cupRow.appendChild(card);
+    game.menus.register(card, () => {
+      game.pending = { mode: "gp", cup };
+      showKartSelect(game);
+    });
+  }
+
+  const trackHead = document.createElement("div");
+  trackHead.className = "hub-head";
+  trackHead.textContent = `${TRACK_COUNT} Tracks`;
+  right.appendChild(trackHead);
+  const trackRow = document.createElement("div");
+  trackRow.className = "scope-row";
+  right.appendChild(trackRow);
+  for (const def of TRACKS) {
+    const card = document.createElement("button");
+    card.className = "scope-card track-card";
+    card.innerHTML = `<div class="scope-name">${def.name}</div>`;
+    const canvas = document.createElement("canvas");
+    canvas.width = 124;
+    canvas.height = 66;
+    canvas.className = "track-map";
+    card.appendChild(canvas);
+    drawTrackMap(canvas, def);
+    const sub = document.createElement("div");
+    sub.className = "scope-sub";
+    sub.textContent = def.tagline.split(" — ")[0];
+    card.appendChild(sub);
+    trackRow.appendChild(card);
+    game.menus.register(card, () => {
+      game.pending = { mode: "single", trackId: def.id, laps: 3, aiCount: 9,
+        difficulty: game.save.options.difficulty };
+      showKartSelect(game);
+    });
+  }
+
+  const itemHead = document.createElement("div");
+  itemHead.className = "hub-head";
+  itemHead.textContent = `${ITEM_COUNT} Items + Coins`;
+  right.appendChild(itemHead);
+  const itemRow = document.createElement("div");
+  itemRow.className = "item-row";
+  right.appendChild(itemRow);
+  for (const item of Object.values(ITEMS)) {
+    const chip = document.createElement("div");
+    chip.className = "item-chip";
+    const hex = `#${item.color.toString(16).padStart(6, "0")}`;
+    chip.innerHTML = `<span class="item-icon" style="color:${hex}">${item.icon}</span>${item.name}`;
+    itemRow.appendChild(chip);
+  }
+
+  const gridHead = document.createElement("div");
+  gridHead.className = "hub-head";
+  gridHead.textContent = `${RACER_COUNT} Karts on the Grid`;
+  right.appendChild(gridHead);
+  const gridRow = document.createElement("div");
+  gridRow.className = "grid-row";
+  right.appendChild(gridRow);
+  for (const racer of RACERS) {
+    const dot = document.createElement("div");
+    dot.className = "racer-dot";
+    dot.title = racer.name;
+    dot.style.background = `#${racer.color.toString(16).padStart(6, "0")}`;
+    gridRow.appendChild(dot);
+  }
+  game.menus.select(0);
   game.audio.startMusic("title");
 }
 

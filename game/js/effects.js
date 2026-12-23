@@ -200,20 +200,23 @@ export function drawAmbientLife(game, out, time) {
     const speed = [3.4, 2.1, 1.15][layer];
     const cx = ((i * 137.5 + time * speed) % 640) - 320;
     const cz = ((i * 211.3) % 560) - 280;
-    const cy = [40, 58, 84][layer] + (i % 4) * 4
+    const cy = [47, 62, 86][layer] + (i % 4) * 4
       + Math.sin(time * 0.24 + i * 2.1) * 1.6;
-    const s = [1.5, 1.05, 0.66][layer] * (1 + (i % 3) * 0.22);
+    const s = [1.22, 0.95, 0.62][layer] * (1 + (i % 3) * 0.2);
     const base = kind === "canyon" ? rgb(0xfff1dd) : rgb(0xffffff);
     const tint = shade(base, [1.0, 0.97, 0.93][layer]);
     const belly = shade(kind === "canyon" ? rgb(0xe8c9a8) : rgb(0xb9cfe8),
       [0.92, 0.96, 1.0][layer]);
-    ellipsoid(out, cx, cy, cz, 15 * s, 3.6 * s, 8.5 * s, tint, i * 0.7, 6, 10);
-    ellipsoid(out, cx + 9 * s, cy - 1.2, cz + 2, 10 * s, 2.8 * s, 6.5 * s,
-      shade(tint, 0.94), i, 5, 9);
-    ellipsoid(out, cx - 9.5 * s, cy - 1.6, cz - 1.5, 8.5 * s, 2.4 * s, 5.8 * s,
-      shade(tint, 0.9), i * 1.3, 5, 9);
-    ellipsoid(out, cx + 1.5 * s, cy - 2.6 * s, cz, 12.5 * s, 2.0 * s, 7 * s,
-      belly, i * 0.7, 5, 9);
+    // Smoother puffs (more segments, rounder profile) so near clouds
+    // read as vapour, not faceted slabs.
+    const seg = layer === 0 ? [7, 12] : [5, 9];
+    ellipsoid(out, cx, cy, cz, 14 * s, 4.4 * s, 8.5 * s, tint, i * 0.7, seg[0], seg[1]);
+    ellipsoid(out, cx + 8.5 * s, cy - 1.0, cz + 2, 9.5 * s, 3.4 * s, 6.5 * s,
+      shade(tint, 0.95), i, seg[0] - 1, seg[1] - 1);
+    ellipsoid(out, cx - 9 * s, cy - 1.4, cz - 1.5, 8 * s, 3.0 * s, 5.8 * s,
+      shade(tint, 0.92), i * 1.3, seg[0] - 1, seg[1] - 1);
+    ellipsoid(out, cx + 1.5 * s, cy - 2.8 * s, cz, 12 * s, 2.4 * s, 7 * s,
+      belly, i * 0.7, seg[0] - 1, seg[1] - 1);
   }
   // Far bird flock: tiny pale silhouettes at twice the near birds'
   // radius, so the sky has a third depth plane.

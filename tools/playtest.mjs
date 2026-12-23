@@ -134,8 +134,23 @@ const SUITE = `(async () => {
   check("7 items defined", Object.keys(ITEMS).length === 7, Object.keys(ITEMS).join(","));
 
   // --- menus ------------------------------------------------------------
-  check("title screen with 5 modes", game.state === "title" &&
-    ["Grand Prix", "Single Race", "Time Trial", "Battle", "Options"]
+  // Scope hub: modes + cups + tracks + items + grid on one screen, and
+  // arrow-key navigation moves the selection and back.
+  const keyNav = (code) => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent("keyup", { code, bubbles: true }));
+  };
+  const selectedText = () =>
+    document.querySelector(".hub .selected")?.textContent || "";
+  keyNav("ArrowDown");
+  const navMoved = selectedText().includes("Single Race");
+  keyNav("ArrowUp");
+  check("title scope hub: 5 modes, 3 cups, 3 tracks, 7 items, keyboard nav",
+    game.state === "title" && navMoved &&
+    selectedText().includes("Grand Prix") &&
+    ["Grand Prix", "Single Race", "Time Trial", "Battle", "Options",
+     ...CUPS.map((c) => c.name), ...TRACKS.map((t) => t.name),
+     ...Object.values(ITEMS).map((i) => i.name), "10 Karts"]
       .every((t) => panelText().includes(t)));
   clickButton("Grand Prix");
   check("cup select lists 3 cups", CUPS.every((c) => panelText().includes(c.name)));

@@ -9,7 +9,8 @@
 //   - player kart + two nearest AI karts: screen boxes at least 8% of frame
 //     height, pairwise non-overlapping, fully inside the frame
 //   - cover shows the player 2nd or 3rd; items slot shows the missile icon
-//   - finish results panel fully in frame, buttons >= 16 px inside it
+//   - scope hub panels in frame, covering <= 60% of it, naming every mode,
+//     cup, track and item plus the 10-kart grid
 //   - screenshot files are 1280x720 and at most 262144 bytes
 // Writes reports/shot-check.txt with pass/fail per check and exits non-zero
 // on any failure. No dependencies: Node 22+ (global fetch + WebSocket).
@@ -28,7 +29,7 @@ const SHOTS = [
   { name: "cover", file: "01-cover.png", format: "png" },
   { name: "collision", file: "02-collision.png", format: "png" },
   { name: "items", file: "03-items.png", format: "png" },
-  { name: "finish", file: "04-finish.jpg", format: "jpeg" },
+  { name: "scope", file: "04-scope.jpg", format: "jpeg" },
 ];
 const outArg = process.argv.indexOf("--out");
 const OUT = outArg >= 0 ? process.argv[outArg + 1] : join(ROOT, "screenshots");
@@ -162,13 +163,15 @@ const PROBE = `(() => {
   const ai = [...aiAll.filter(a => inFrame(a.box)),
               ...aiAll.filter(a => !inFrame(a.box))].slice(0, 2)
     .map(a => a.kart);
-  const panel = document.querySelector(".panel.results");
-  const panelRect = panel ? (() => { const r = panel.getBoundingClientRect();
-    return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; })() : null;
-  const buttons = panel ? [...panel.querySelectorAll(".menu-btn")].map(b => {
-    const r = b.getBoundingClientRect();
-    return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
-  }) : [];
+  const rectOf = (el) => { if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
+  const panelRect = rectOf(document.querySelector(".panel.results"));
+  const hubRects = [rectOf(document.querySelector(".hub-left")),
+                    rectOf(document.querySelector(".hub-right"))];
+  const buttons = [...document.querySelectorAll(".hub .menu-btn, .hub .scope-card")]
+    .map(rectOf);
+  const menuText = document.getElementById("menu-root").textContent;
   return {
     hud,
     playerBox: kartBox(player),
@@ -180,7 +183,7 @@ const PROBE = `(() => {
     speedKmh: Math.round(Math.abs(player.speed) * 3.6),
     speedometerCanvas: Boolean(document.getElementById("hud-speedometer")),
     positionText: document.getElementById("hud-position").textContent.trim(),
-    panelRect, buttons,
+    panelRect, hubRects, buttons, menuText,
   };
 })()`;
 
@@ -229,7 +232,7 @@ function imageSize(buf, format) {
 await cdp("Page.enable");
 await cdp("Emulation.setDeviceMetricsOverride",
   { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-lines.push(`shot-check — headless Chrome (${chromeBin}), 1280x720, scenes ?shot=cover|collision|items|finish`);
+lines.push(`shot-check — headless Chrome (${chromeBin}), 1280x720, scenes ?shot=cover|collision|items|scope`);
 for (const shot of SHOTS) {
   lines.push(`${shot.file} (?shot=${shot.name})`);
   await cdp("Page.navigate", { url: `http://127.0.0.1:${port}/index.html?shot=${shot.name}` });
@@ -240,7 +243,7 @@ for (const shot of SHOTS) {
   await new Promise((r) => setTimeout(r, 250));
   const probe = await evaluate(PROBE);
   const capture = await cdp("Page.captureScreenshot",
-    { format: shot.format, ...(shot.format === "jpeg" ? { quality: 88 } : {}) });
+    { format: shot.format, ...(shot.format === "jpeg" ? { quality: 90 } : {}) });
   const buf = Buffer.from(capture.result.data, "base64");
   writeFileSync(join(OUT, shot.file), buf);
   const [w, h] = imageSize(buf, shot.format);
@@ -265,7 +268,7 @@ for (const shot of SHOTS) {
     const coinHits = probe.coinBoxes.filter((c) => overlaps(c, slot.rect)).length;
     check(coinHits === 0, "no coin overlaps the item-slot zone", `${coinHits} coin(s)`);
   }
-  if (shot.name !== "finish") {
+  if (shot.name !== "scope") {
     const boxes = [{ name: "player", box: probe.playerBox }, ...probe.aiBoxes];
     for (const { name, box } of boxes) {
       const heightPct = box ? ((box.y1 - box.y0) / 720) * 100 : 0;
@@ -284,7 +287,7 @@ for (const shot of SHOTS) {
     check(probe.aiBoxes.every(({ box }) => playerH >= box.y1 - box.y0),
       "player kart is the largest kart in frame", `player height ${playerH.toFixed(0)}px`);
   }
-  if (shot.name !== "finish") {
+  if (shot.name !== "scope") {
     check(probe.speedometerCanvas, "speedometer gauge canvas present");
     check(probe.speedLabel === `Speedometer ${probe.speedKmh} km/h`,
       "speedometer readout matches player speed", probe.speedLabel);
@@ -300,14 +303,24 @@ for (const shot of SHOTS) {
     check(probe.itemName.toLowerCase() === "missile", "items slot shows Missile",
       probe.itemName);
   }
-  if (shot.name === "finish") {
-    const p = probe.panelRect;
-    check(p && p.x0 >= 0 && p.y0 >= 0 && p.x1 <= 1280 && p.y1 <= 720,
-      "results panel fully in frame", fmt(p));
-    for (const b of probe.buttons) {
-      const margin = Math.min(b.x0 - p.x0, b.y0 - p.y0, p.x1 - b.x1, p.y1 - b.y1);
-      check(margin >= 16, "results button >= 16px inside panel", `margin ${margin.toFixed(0)}px`);
+  if (shot.name === "scope") {
+    let area = 0;
+    for (const r of probe.hubRects) {
+      check(r && r.x0 >= 0 && r.y0 >= 0 && r.x1 <= 1280 && r.y1 <= 720,
+        "hub panel fully in frame", fmt(r));
+      if (r) area += (r.x1 - r.x0) * (r.y1 - r.y0);
     }
+    check(area <= 0.6 * 1280 * 720, "hub panels cover <= 60% of frame",
+      `${(area / (1280 * 720) * 100).toFixed(1)}%`);
+    for (const word of ["DRIFT", "Grand Prix", "Single Race", "Time Trial",
+        "Battle", "Tidepool Cup", "Gale Cup", "Tempest Cup", "Harbor Circuit",
+        "Canyon Run", "Sky Garden", "Turbo", "Shield", "Missile", "Oil",
+        "Star", "Lightning", "Magnet", "10 Karts"]) {
+      check(probe.menuText.includes(word), `scope hub names ${word}`);
+    }
+    check(probe.buttons.length >= 11, "hub mode/cup/track cards clickable",
+      `${probe.buttons.length} controls`);
+    check(!probe.hud["hud-position"].visible, "HUD hidden on scope hub");
   }
 }
 lines.push(failures === 0 ? "RESULT: all checks pass" : `RESULT: ${failures} check(s) failed`);

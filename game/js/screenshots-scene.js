@@ -1,7 +1,8 @@
 // screenshots-scene.js — deterministic screenshot setups (?shot=cover|collision|
-// items|finish). Each scene drives the real simulation with fixed seeds and
+// items|scope). Each scene drives the real simulation with fixed seeds and
 // scripted inputs, then freezes on a readable moment of the final build.
 import { aiInput, shapeAiThrottle } from "./kart/ai.js";
+import { showTitleScreen } from "./modes/menu-screens.js";
 
 const STEP = 1 / 60;
 
@@ -101,7 +102,7 @@ export function setupShot(game, name) {
     game.player.speed = 34;
     game.player.boostTimer = 1.4;
     game.player.heldItem = "star";
-    game.player.coins = 6;
+    game.player.coins = 4;
     // A coin arc sweeping ahead and one item box up the road, clear of
     // every HUD zone including the bottom-centre item slot.
     const p = game.player;
@@ -144,7 +145,7 @@ export function setupShot(game, name) {
     rival.wobble = 1;
     game.player.wobble = 0.7;
     game.player.lap = 2;
-    game.player.coins = 3;
+    game.player.coins = 7;
     game.player.heldItem = "shield";
     game.player.position = 2;
     game.race.time = 41.2;
@@ -171,20 +172,20 @@ export function setupShot(game, name) {
       difficulty: "normal", kartType: "balanced", seed: 424242,
     });
     runCountdown(game);
-    // One clean item moment: a missile in flight toward the blue target
-    // ahead-right, green rival alongside, two more karts up the road.
-    // No star rainbow or shrink competing with the missile; timer
-    // matches lap 2.
+    // One clean item moment with a clear focal hierarchy: the yellow
+    // player is the largest kart in the foreground, the missile flies
+    // centre-frame at the blue target, the green rival is smaller up
+    // the road. No star rainbow or shrink competing; timer matches lap 2.
     const target = game.karts[2];
     placeOnTrack(game, game.player, 0.4, -3.2, 36);
     game.player.position = 3;
-    placeRelative(game, target, 10.5, -4.0, 30);
+    placeRelative(game, target, 15.5, 3.4, 30);
     target.position = 2;
     const alongside = game.karts[3];
-    placeRelative(game, alongside, 7, -9.5, 33);
+    placeRelative(game, alongside, 15, -8.6, 33);
     const pack = [game.karts[4], game.karts[5]];
-    placeRelative(game, pack[0], 20, 8.0, 31);
-    placeRelative(game, pack[1], 21, -2.0, 30);
+    placeRelative(game, pack[0], 23, 7.0, 31);
+    placeRelative(game, pack[1], 24, -2.5, 30);
     clearField(game, [target, alongside, ...pack]);
     game.player.lap = 2;
     game.player.coins = 9;
@@ -210,51 +211,32 @@ export function setupShot(game, name) {
         heading: pp.heading, target, owner: pp, life: 7 };
       game.items.missiles.push(missile);
     }
-    missile.x = pp.x + (target.x - pp.x) * 0.58;
-    missile.z = pp.z + (target.z - pp.z) * 0.58;
-    missile.y = Math.max(pp.y, target.y) + 1.7;
+    missile.x = pp.x + (target.x - pp.x) * 0.40;
+    missile.z = pp.z + (target.z - pp.z) * 0.40;
+    missile.y = Math.max(pp.y, target.y) + 2.0;
     missile.heading = Math.atan2(target.x - missile.x, target.z - missile.z);
     missile.target = target;
     game.player.position = 3;
     game.player.speed = 36;
-    // Offset chase view so the missile reads in profile against the road
-    // instead of hiding behind the player's kart.
-    frameCamera(game, 7.6, -5.6, 3.1, 7.5, 0.7);
-  } else if (name === "finish") {
-    game.startRace({
-      mode: "gp", trackId: "harbor", laps: 3, aiCount: 9,
-      difficulty: "normal", kartType: "balanced", seed: 13579,
-    });
-    runCountdown(game);
-    driveSeconds(game, 6);
-    // Freeze a completed race: player wins, full standings. Staged numbers
-    // stay internally consistent and at real Harbor pace (~19 s laps):
-    // best lap <= total / 3 for every kart, places match the classification.
-    const times = [57.2, 58.6, 59.8, 61.1, 62.7, 64.0, 65.5, 67.2, 69.0, 71.3];
-    game.karts.forEach((kart, i) => {
-      kart.position = i + 1;
-      kart.finished = true;
-      kart.finishTime = times[i];
-      kart.lap = 3;
-      kart.collisions = [7, 5, 9, 4, 11, 6, 8, 3, 10, 12][i];
-      kart.bestLap = 18.4 + i * 0.5;
-      kart.progress = 10000 - i * 40;
-    });
-    game.player.bestLap = 18.4;
-    game.race.standings = [...game.karts];
-    game.race.time = 57.2;
-    game.cup = {
-      def: { id: "tidepool", name: "Tidepool Cup", tracks: ["harbor", "canyon", "sky"], laps: 3, difficulty: "easy" },
-      raceIndex: 0, kartType: "balanced",
-      standings: game.karts.map((k) => ({ name: k.name, points: 0, bestFinish: 99 })),
-    };
-    game.config.mode = "gp";
-    game.state = "results";
-    game.showResultsPanel();
-    game.hud.hide();
-    const p = game.player;
-    game.camera.eye = [p.x - Math.sin(p.heading) * 23 - Math.cos(p.heading) * 6, p.y + 11, p.z - Math.cos(p.heading) * 23 + Math.sin(p.heading) * 6];
-    game.camera.target = [p.x, p.y + 1.5, p.z];
+    // Coins near the camera read as giant discs stealing the frame;
+    // keep only the distant arc up the road.
+    for (const coin of game.trackObj.coins) {
+      if (Math.hypot(coin.x - pp.x, coin.z - pp.z) < 21) coin.active = false;
+    }
+    // Closer, less offset chase view: player dominates the foreground
+    // and the missile still reads in profile against the road.
+    frameCamera(game, 6.9, -3.1, 2.9, 8.0, 0.7);
+  } else if (name === "scope") {
+    // The mode-select hub itself: modes, 3 cups, 3 track maps, 7 items
+    // and the 10-kart grid, with the parked grid and harbor alive in
+    // the centre gap between the panels. This is the real title screen
+    // players navigate, frozen from a fixed camera.
+    showTitleScreen(game);
+    game.attractTime = 14;
+    const s = game.trackObj.sampleAt(0.995);
+    const ahead = game.trackObj.sampleAt(0.045);
+    game.camera.eye = [s.x - s.tx * 17 + s.nx * 3.5, s.y + 6.5, s.z - s.tz * 17 + s.nz * 3.5];
+    game.camera.target = [ahead.x, ahead.y + 2.2, ahead.z];
   }
   // Keep the collision tier flash; clear stale messages elsewhere.
   if (name !== "collision") clearMessage();
