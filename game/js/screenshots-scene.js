@@ -160,6 +160,24 @@ export function setupShot(game, name) {
         prev = pt;
       }
     }
+    // A third skid sweep through the centre foreground, arcing from
+    // behind the camera up toward the leader, so the broad asphalt
+    // between the foreground rival and the player carries the pack's
+    // motion instead of sitting empty.
+    for (const side of [-1, 1]) {
+      let prev = null;
+      for (let d = -7.5; d <= 8.5; d += 0.8) {
+        const frac = 0.03 + d / game.trackObj.length;
+        const smp = game.trackObj.sampleAt(((frac % 1) + 1) % 1);
+        const lat = 5.6 + side * 1.06 - (d + 7.5) * 0.09;
+        const pt = [smp.x + smp.nx * lat, smp.z + smp.nz * lat, smp.y];
+        if (prev) {
+          game.skids.push([prev[0], prev[1], pt[0], pt[1],
+            Math.max(prev[2], pt[2]) + 0.19, smp.tz, smp.tx]);
+        }
+        prev = pt;
+      }
+    }
     game.particles.clear();
     // Drift sparks at the rear tyres, so the
     // foreground action reaches the bottom of the frame.
@@ -184,7 +202,7 @@ export function setupShot(game, name) {
     // sparks and thin shockwave rings at the contact point, tier flash
     // up. Timer and speed match a lap-2 impact still rolling.
     const rival = game.karts[1];
-    placeOnTrack(game, game.player, 0.592, 2.1, 17);
+    placeOnTrack(game, game.player, 0.589, 2.1, 17);
     // Rival spun across the player's line just ahead-right, close enough
     // that the spark burst bridges the two large karts in centre frame.
     placeRelative(game, rival, 5.0, -3.6, 9);
@@ -217,7 +235,7 @@ export function setupShot(game, name) {
     for (const side of [-1, 1]) {
       let prev = null;
       for (let d = 1.1; d <= 7.6; d += 0.75) {
-        const frac = 0.592 - d / game.trackObj.length;
+        const frac = 0.589 - d / game.trackObj.length;
         const smp = game.trackObj.sampleAt(((frac % 1) + 1) % 1);
         const lat = 2.1 + side * 1.06 + d * d * 0.03;
         const pt = [smp.x + smp.nx * lat, smp.z + smp.nz * lat, smp.y];
@@ -229,10 +247,10 @@ export function setupShot(game, name) {
       }
     }
     game.particles.clear();
-    game.particles.burst(cx, cy + 1.5, cz, 26, 0xffe27a, 8.5, 0.7, "spark", 0.09);
-    game.particles.burst(cx, cy + 1.5, cz, 12, 0xff8c1a, 7.5, 0.65, "spark", 0.085);
-    game.particles.burst(cx, cy + 1.6, cz, 10, 0xffffff, 12, 0.55, "spark", 0.085);
-    game.particles.burst(cx, cy + 0.5, cz, 9, 0xd8c9a8, 5, 0.85, "dust", 0.18);
+    game.particles.burst(cx, cy + 1.5, cz, 30, 0xffc400, 8.5, 0.7, "spark", 0.14);
+    game.particles.burst(cx, cy + 1.5, cz, 16, 0xff6a00, 7.5, 0.65, "spark", 0.13);
+    game.particles.burst(cx, cy + 1.6, cz, 8, 0xffffff, 12, 0.55, "spark", 0.12);
+    game.particles.burst(cx, cy + 0.5, cz, 5, 0xd8c9a8, 4, 0.8, "dust", 0.12);
     game.particles.shockwave(cx, cy, cz, 0xffd23e, 7, 0.75);
     game.particles.shockwave(cx, cy, cz, 0xffffff, 5, 0.6);
     game.particles.update(0.12);

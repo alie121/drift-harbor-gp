@@ -74,7 +74,7 @@ start audio, then race.
   drifting clouds, birds and falling leaves overhead. Stylized-realistic
   low-poly, all procedural WebGL2, no assets.
 - **Drift mini-boosts** in three tiers (blue / orange / purple sparks),
-  animated boost pads, off-road slowdown with dust, wrong-way warning,
+  chevron boost pads, off-road slowdown with dust, wrong-way warning,
   mini-map.
 - **Kart types** — Light, Balanced, Heavy (weight changes collision push).
 - **Options** — difficulty, camera, music/effects volume, collision shake

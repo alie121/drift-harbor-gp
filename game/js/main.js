@@ -193,7 +193,7 @@ export class Game {
     this.drawAmbient(dyn, time);
     // Drift skid marks lying on the asphalt.
     for (const [x0, z0, x1, z1, y, nx, nz] of this.skids) {
-      const w = 0.15;
+      const w = 0.21;
       quad(dyn, [x0 - nx * w, y, z0 + nz * w], [x1 - nx * w, y, z1 + nz * w],
         [x1 + nx * w, y, z1 - nz * w], [x0 + nx * w, y, z0 - nz * w], rgb(0x232830));
     }

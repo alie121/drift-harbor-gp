@@ -274,11 +274,25 @@ export function buildTrackGeometry(track) {
       [p[0] - fx * 1.5 + fz * 0.35, p[1] + 0.45, p[2] - fz * 1.5 - fx * 0.35],
       rgb(flagCols[c % flagCols.length]));
   }
-  // Boost pads: dark slab with cyan frame; chevrons animate dynamically.
+  // Boost pads: dark slab, cyan frame, and three bold chevrons pointing
+  // down-track. The chevrons are real geometry in near-white/yellow on
+  // the dark pad so the pad reads as "boost" even at thumbnail size,
+  // instead of a plain teal slab.
   for (const pad of track.boostPads) {
     box(out, pad.x, pad.y + 0.12, pad.z, 5.8, 0.2, 6.8, rgb(0x123a4a), pad.heading);
     box(out, pad.x, pad.y + 0.2, pad.z, 5.2, 0.1, 6.2, rgb(0x18c8e8), pad.heading);
-    box(out, pad.x, pad.y + 0.24, pad.z, 4.4, 0.08, 5.4, rgb(0x0e2c3a), pad.heading);
+    box(out, pad.x, pad.y + 0.24, pad.z, 4.4, 0.08, 5.4, rgb(0x0a2230), pad.heading);
+    const fx = Math.sin(pad.heading), fz = Math.cos(pad.heading);
+    const chevCols = [rgb(0xeaffff), rgb(0xffd23e), rgb(0xeaffff)];
+    [-2.0, 0, 2.0].forEach((along, row) => {
+      for (const side of [-1, 1]) {
+        // Each chevron arm: a fat bar angled back from the centre tip.
+        const cx = pad.x + fx * (along - 0.55) + fz * side * 1.2;
+        const cz = pad.z + fz * (along - 0.55) - fx * side * 1.2;
+        box(out, cx, pad.y + 0.36, cz, 0.82, 0.12, 3.0, chevCols[row],
+          pad.heading + side * 0.72);
+      }
+    });
   }
   // Dirt shortcut ribbon.
   if (track.shortcut) {

@@ -1,7 +1,7 @@
 shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome), 1280x720, scenes ?shot=cover|collision|items|scope
 01-cover.png (?shot=cover)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 248793 bytes
+  PASS  size <= 262144 bytes — 252623 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
@@ -39,7 +39,7 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  cover player is 2nd or 3rd — 3rd / 10
 02-collision.png (?shot=collision)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 193139 bytes
+  PASS  size <= 262144 bytes — 196336 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..202,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..202,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..202,86] vs [22,524..250,704]
@@ -69,10 +69,10 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  no coin overlaps the item-slot zone — 0 coin(s)
   PASS  player kart box >= 8% of frame height — 34.5% [394,307..689,556]
   PASS  player kart fully in frame — [394,307..689,556]
-  PASS  Pippa kart box >= 8% of frame height — 26.2% [836,290..1157,478]
-  PASS  Pippa kart fully in frame — [836,290..1157,478]
-  PASS  Juno kart box >= 8% of frame height — 9.5% [720,246..817,314]
-  PASS  Juno kart fully in frame — [720,246..817,314]
+  PASS  Pippa kart box >= 8% of frame height — 26.1% [835,290..1155,478]
+  PASS  Pippa kart fully in frame — [835,290..1155,478]
+  PASS  Juno kart box >= 8% of frame height — 9.4% [718,246..812,313]
+  PASS  Juno kart fully in frame — [718,246..812,313]
   PASS  player box does not overlap Pippa box
   PASS  player box does not overlap Juno box
   PASS  Pippa box does not overlap Juno box

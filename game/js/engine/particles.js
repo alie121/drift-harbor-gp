@@ -77,12 +77,14 @@ export class Particles {
         const v = Math.hypot(p.vx, p.vy, p.vz) || 1;
         // Short bright streak with a fat glowing head: long thin tubes
         // read as wooden sticks at screenshot distance, not sparks.
-        const len = Math.min(0.42, 0.1 + v * 0.024) * (1 - t * 0.45);
+        const len = Math.min(0.34, 0.08 + v * 0.02) * (1 - t * 0.45);
         const tail = [p.x - (p.vx / v) * len, p.y - (p.vy / v) * len,
           p.z - (p.vz / v) * len];
-        tube(out, tail, [p.x, p.y, p.z], Math.max(0.02, p.size * 0.24 * (1 - t * 0.5)),
+        tube(out, tail, [p.x, p.y, p.z], Math.max(0.025, p.size * 0.3 * (1 - t * 0.5)),
           p.color, 5);
-        ellipsoid(out, p.x, p.y, p.z, p.size * 0.58, p.size * 0.58, p.size * 0.58,
+        // Fat glowing head dominates the short tail, so the burst reads
+        // as bright impact sparks at thumbnail size, not debris sticks.
+        ellipsoid(out, p.x, p.y, p.z, p.size * 0.78, p.size * 0.78, p.size * 0.78,
           p.color, p.spin, 4, 6);
       } else if (p.kind === "dust" || p.kind === "smoke") {
         // Soft flattened puff that grows and settles, never a hard cube.
