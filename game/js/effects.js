@@ -192,19 +192,45 @@ export function drawAmbientLife(game, out, time) {
   const sunPos = [eye[0] + sunDir[0] * 620, 150 + sunDir[1] * 190, eye[2] + sunDir[2] * 620];
   ball(out, sunPos[0], sunPos[1], sunPos[2], 34, rgb(0xfff3b0), 7, 12);
   ball(out, sunPos[0], sunPos[1], sunPos[2], 47, rgb(0xffe98a), 6, 10);
-  // Clouds drifting on a slow wind, layered heights.
-  for (let i = 0; i < 14; i++) {
-    const speed = 1.6 + (i % 4) * 0.5;
-    const cx = ((i * 137.5 + time * speed) % 560) - 280;
-    const cz = ((i * 211.3) % 480) - 240;
-    const cy = 46 + (i % 5) * 10 + Math.sin(time * 0.24 + i * 2.1) * 1.6;
-    const s = 1 + (i % 3) * 0.55;
-    const tint = kind === "canyon" ? rgb(0xfff1dd) : rgb(0xffffff);
+  // Clouds in three parallax layers: near puffs large, low and fast
+  // with blue-grey shaded bellies; far puffs small, high, pale and
+  // slow — the sky itself carries a scale gradient.
+  for (let i = 0; i < 18; i++) {
+    const layer = i % 3; // 0 near, 1 mid, 2 far
+    const speed = [3.4, 2.1, 1.15][layer];
+    const cx = ((i * 137.5 + time * speed) % 640) - 320;
+    const cz = ((i * 211.3) % 560) - 280;
+    const cy = [40, 58, 84][layer] + (i % 4) * 4
+      + Math.sin(time * 0.24 + i * 2.1) * 1.6;
+    const s = [1.5, 1.05, 0.66][layer] * (1 + (i % 3) * 0.22);
+    const base = kind === "canyon" ? rgb(0xfff1dd) : rgb(0xffffff);
+    const tint = shade(base, [1.0, 0.97, 0.93][layer]);
+    const belly = shade(kind === "canyon" ? rgb(0xe8c9a8) : rgb(0xb9cfe8),
+      [0.92, 0.96, 1.0][layer]);
     ellipsoid(out, cx, cy, cz, 15 * s, 3.6 * s, 8.5 * s, tint, i * 0.7, 6, 10);
     ellipsoid(out, cx + 9 * s, cy - 1.2, cz + 2, 10 * s, 2.8 * s, 6.5 * s,
       shade(tint, 0.94), i, 5, 9);
     ellipsoid(out, cx - 9.5 * s, cy - 1.6, cz - 1.5, 8.5 * s, 2.4 * s, 5.8 * s,
       shade(tint, 0.9), i * 1.3, 5, 9);
+    ellipsoid(out, cx + 1.5 * s, cy - 2.6 * s, cz, 12.5 * s, 2.0 * s, 7 * s,
+      belly, i * 0.7, 5, 9);
+  }
+  // Far bird flock: tiny pale silhouettes at twice the near birds'
+  // radius, so the sky has a third depth plane.
+  for (let i = 0; i < 7; i++) {
+    const a = time * 0.05 + i * 0.9 + 1.7;
+    const r = 215 + (i % 3) * 42;
+    const bx = Math.sin(a) * r, bz = Math.cos(a) * r;
+    const by = 66 + (i % 3) * 9;
+    const heading = a + Math.PI / 2;
+    const fx = Math.sin(heading), fz = Math.cos(heading);
+    const flap = Math.sin(time * 7 + i * 2.3) * 1.1;
+    const col = shade(rgb(0x5a708c), 1.15);
+    for (const side of [-1, 1]) {
+      tri(out, [bx, by, bz],
+        [bx + fx * 2.2, by + 0.3, bz + fz * 2.2],
+        [bx + fz * side * 3.8 - fx, by + flap, bz - fx * side * 3.8 - fz], col);
+    }
   }
   // Birds: two flapping wings on wide lazy circles.
   for (let i = 0; i < 9; i++) {

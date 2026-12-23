@@ -1,7 +1,7 @@
 shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome), 1280x720, scenes ?shot=cover|collision|items|finish
 01-cover.png (?shot=cover)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 215438 bytes
+  PASS  size <= 262144 bytes — 254106 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
@@ -39,7 +39,7 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  cover player is 2nd or 3rd — 3rd / 10
 02-collision.png (?shot=collision)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 202982 bytes
+  PASS  size <= 262144 bytes — 210836 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..202,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..202,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..202,86] vs [22,524..250,704]
@@ -82,7 +82,7 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  speedometer dial large enough to read — [22,524..250,704]
 03-items.png (?shot=items)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 179126 bytes
+  PASS  size <= 262144 bytes — 198390 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..192,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..192,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..192,86] vs [22,524..250,704]
@@ -120,7 +120,7 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  items slot shows Missile — Missile
 04-finish.jpg (?shot=finish)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 103372 bytes
+  PASS  size <= 262144 bytes — 108388 bytes
   PASS  results panel fully in frame — [210,25..1070,696]
   PASS  results button >= 16px inside panel — margin 27px
 RESULT: all checks pass

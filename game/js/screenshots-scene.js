@@ -253,7 +253,7 @@ export function setupShot(game, name) {
     game.showResultsPanel();
     game.hud.hide();
     const p = game.player;
-    game.camera.eye = [p.x - Math.sin(p.heading) * 17, p.y + 8, p.z - Math.cos(p.heading) * 17];
+    game.camera.eye = [p.x - Math.sin(p.heading) * 23 - Math.cos(p.heading) * 6, p.y + 11, p.z - Math.cos(p.heading) * 23 + Math.sin(p.heading) * 6];
     game.camera.target = [p.x, p.y + 1.5, p.z];
   }
   // Keep the collision tier flash; clear stale messages elsewhere.

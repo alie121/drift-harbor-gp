@@ -287,11 +287,15 @@ export class Kart {
     // tightest under the chassis, so the kart sits on the road.
     const airH = clamp(this.y - this.groundY, 0, 4);
     const shScale = S * (1 + airH * 0.1);
-    ellipse(out, this.x - 0.55, this.groundY + 0.13, this.z + 0.4,
-      1.7 * shScale, 2.35 * shScale, rgb(0x2c4638), yaw);
-    ellipse(out, this.x - 0.35, this.groundY + 0.16, this.z + 0.25,
-      1.3 * shScale, 1.9 * shScale, rgb(0x14261e), yaw);
-    ellipse(out, this.x - 0.18, this.groundY + 0.19, this.z + 0.12,
+    // Long raking shadow away from the sun (sun sits +x/+z in every
+    // palette), then the tight contact core under the chassis.
+    ellipse(out, this.x - 1.55, this.groundY + 0.11, this.z - 0.95,
+      1.25 * shScale, 3.1 * shScale, rgb(0x3d5a4a), Math.atan2(-0.85, -0.52));
+    ellipse(out, this.x - 0.7, this.groundY + 0.14, this.z - 0.45,
+      1.55 * shScale, 2.3 * shScale, rgb(0x2c4638), yaw);
+    ellipse(out, this.x - 0.4, this.groundY + 0.17, this.z - 0.26,
+      1.25 * shScale, 1.85 * shScale, rgb(0x14261e), yaw);
+    ellipse(out, this.x - 0.18, this.groundY + 0.2, this.z - 0.12,
       0.95 * shScale, 1.5 * shScale, rgb(0x060d14), yaw);
 
     // --- Bodywork: floor pan, tapered nose, front wing, sidepods, engine.

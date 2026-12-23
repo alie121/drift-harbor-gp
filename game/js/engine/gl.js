@@ -28,37 +28,80 @@ void main(){
   float hemi = n.y * 0.5 + 0.5;
   vec3 ambient = mix(vec3(0.48, 0.42, 0.36), vec3(0.52, 0.60, 0.72), hemi);
   vec3 col = vColor * (ambient + vec3(1.02, 0.96, 0.86) * diff * 0.72);
+  // Fake cavity occlusion: downward and sun-averted faces sink a little,
+  // so undersides, arch mouths and wall bases read as contact shadow.
+  col *= 0.86 + 0.14 * hemi;
   // Sun specular sheen on up-facing and glossy surfaces (paint, water).
   vec3 view = normalize(uEye - vWorld);
   vec3 halfVec = normalize(sun + view);
   float spec = pow(max(dot(n, halfVec), 0.0), 42.0) * 0.34;
   col += vec3(1.0, 0.97, 0.88) * spec;
-  // Gentle rim light separates karts and props from the background.
-  float rim = pow(1.0 - max(dot(n, view), 0.0), 3.0) * 0.22;
-  col += vec3(0.75, 0.86, 1.0) * rim;
-  float f = 1.0 - exp(-uFogDensity * vDepth);
+  // Silhouette separation: a thin dark grazing edge plus a cool rim
+  // light, so karts stay cut out from road and scenery at any range.
+  float grazing = pow(1.0 - max(dot(n, view), 0.0), 4.0);
+  col = mix(col, col * 0.52, grazing * 0.38);
+  col += vec3(0.75, 0.86, 1.0) * grazing * 0.20;
+  // Colour temperature by distance: near surfaces keep warm saturation,
+  // far surfaces desaturate and cool before the fog even starts, which
+  // is the strongest cheap aerial-perspective cue there is.
+  float dist01 = clamp(vDepth / 260.0, 0.0, 1.0);
+  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(lum), col, mix(1.13, 0.86, dist01));
+  col *= mix(vec3(1.05, 1.0, 0.94), vec3(0.90, 0.97, 1.10), dist01);
+  // Height fog: haze pools near the ground plane and thins with
+  // altitude, so valley floors and shorelines soften while peaks,
+  // crane tops and balloons stay crisp above the layer.
+  float heightBoost = 1.0 + 0.70 * exp(-max(vWorld.y + 2.0, 0.0) / 13.0);
+  float f = 1.0 - exp(-uFogDensity * heightBoost * vDepth);
+  // Fog colour itself grades with view elevation: warm pale haze at
+  // the horizon cooling toward the zenith, plus a warm forward-scatter
+  // glow when looking toward the sun.
+  vec3 fogCol = mix(uFog, uFog * vec3(0.70, 0.83, 1.08),
+    smoothstep(0.0, 0.55, -view.y));
+  float sunScatter = pow(max(dot(-view, sun), 0.0), 6.0);
+  fogCol += vec3(0.20, 0.13, 0.04) * sunScatter;
   // Cap fog below 1 so distant silhouettes and the sun keep a
   // readable tint instead of dissolving into the horizon colour.
-  col = mix(col, uFog, clamp(f, 0.0, 0.82));
+  col = mix(col, fogCol, clamp(f, 0.0, 0.86));
   frag = vec4(col, uAlpha);
 }`;
 const SKY_VS = `#version 300 es
 layout(location=0) in vec2 aPos;
-out float vY;
-void main(){ gl_Position = vec4(aPos, 0.9999, 1.0); vY = aPos.y * 0.5 + 0.5; }`;
+out vec2 vNdc;
+void main(){ gl_Position = vec4(aPos, 0.9999, 1.0); vNdc = aPos; }`;
 const SKY_FS = `#version 300 es
 precision mediump float;
-in float vY;
+in vec2 vNdc;
 uniform vec3 uTop; uniform vec3 uHorizon;
+uniform vec3 uSunDir; uniform vec3 uCamFwd; uniform vec3 uCamRight;
+uniform vec3 uCamUp; uniform vec2 uTanHalf;
 out vec4 frag;
 void main(){
-  float y = clamp(vY, 0.0, 1.0);
+  float y = clamp(vNdc.y * 0.5 + 0.5, 0.0, 1.0);
   // Three-stop gradient: warm haze at the horizon, a bright mid band,
   // then the deep zenith — reads as real sky depth, not a flat wash.
   vec3 mid = mix(uHorizon, uTop, 0.45) * 1.06;
   vec3 col = y < 0.42
     ? mix(uHorizon * 1.05, mid, smoothstep(0.0, 0.42, y))
     : mix(mid, uTop, smoothstep(0.42, 1.0, y));
+  // Reconstruct the view ray so the sun glow and haze strata sit in
+  // world space and parallax correctly as the camera turns.
+  vec3 dir = normalize(uCamFwd
+    + uCamRight * vNdc.x * uTanHalf.x
+    + uCamUp * vNdc.y * uTanHalf.y);
+  float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
+  col += vec3(1.0, 0.82, 0.52) * pow(sunAmt, 90.0) * 0.85;   // inner glow
+  col += vec3(1.0, 0.90, 0.70) * pow(sunAmt, 9.0) * 0.28;    // wide halo
+  col += vec3(1.0, 0.97, 0.88) * smoothstep(0.9993, 0.9998, sunAmt); // disc
+  // Layered haze strata hugging the horizon: two soft pale bands that
+  // distant hills sink into, thinning with elevation.
+  float elev = dir.y;
+  float strata = exp(-abs(elev - 0.015) * 26.0) * 0.30
+    + exp(-abs(elev - 0.075) * 34.0) * 0.16;
+  col = mix(col, uHorizon * 1.08, clamp(strata, 0.0, 0.42));
+  // Gentle posterise: flat-shaded sky bands compress cleanly in the
+  // screenshot PNGs and match the low-poly art direction.
+  col = floor(col * 44.0 + 0.5) / 44.0;
   frag = vec4(col, 1.0);
 }`;
 
@@ -96,6 +139,10 @@ export class Renderer {
     }
     this.uSkyTop = gl.getUniformLocation(this.sky, "uTop");
     this.uSkyHorizon = gl.getUniformLocation(this.sky, "uHorizon");
+    this.uSky = {};
+    for (const name of ["uSunDir", "uCamFwd", "uCamRight", "uCamUp", "uTanHalf"]) {
+      this.uSky[name] = gl.getUniformLocation(this.sky, name);
+    }
     // Full-screen sky triangle.
     this.skyVao = gl.createVertexArray();
     gl.bindVertexArray(this.skyVao);
@@ -154,7 +201,7 @@ export class Renderer {
   }
 
   /** Begin a frame: sky gradient, then lit geometry with fog. */
-  beginFrame(palette) {
+  beginFrame(palette, camera, fovY = 1.15) {
     const gl = this.gl;
     this.resize();
     gl.disable(gl.DEPTH_TEST);
@@ -162,6 +209,26 @@ export class Renderer {
     gl.useProgram(this.sky);
     gl.uniform3fv(this.uSkyTop, palette.skyTop);
     gl.uniform3fv(this.uSkyHorizon, palette.skyHorizon);
+    // Camera basis for the sky sun glow / haze strata.
+    const eye = camera?.eye || [0, 8, -14];
+    const tgt = camera?.target || [0, 2, 0];
+    let fwd = [tgt[0] - eye[0], tgt[1] - eye[1], tgt[2] - eye[2]];
+    const fl = Math.hypot(...fwd) || 1;
+    fwd = fwd.map((v) => v / fl);
+    let right = [-fwd[2], 0, fwd[0]];
+    const rl = Math.hypot(...right) || 1;
+    right = right.map((v) => v / rl);
+    const up = [
+      right[1] * fwd[2] - right[2] * fwd[1],
+      right[2] * fwd[0] - right[0] * fwd[2],
+      right[0] * fwd[1] - right[1] * fwd[0],
+    ];
+    const tanY = Math.tan(fovY / 2);
+    gl.uniform3fv(this.uSky.uSunDir, palette.sun);
+    gl.uniform3fv(this.uSky.uCamFwd, fwd);
+    gl.uniform3fv(this.uSky.uCamRight, right);
+    gl.uniform3fv(this.uSky.uCamUp, up);
+    gl.uniform2f(this.uSky.uTanHalf, tanY * this.aspect, tanY);
     gl.bindVertexArray(this.skyVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.DEPTH_TEST);

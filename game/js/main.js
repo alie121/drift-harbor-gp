@@ -185,8 +185,8 @@ export class Game {
 
   render() {
     const palette = this.trackObj ? this.trackObj.palette : TRACKS[0].palette;
-    this.renderer.beginFrame(palette);
     const vp = this.renderer.viewProjection(this.camera, this.camera.fov());
+    this.renderer.beginFrame(palette, this.camera, this.camera.fov());
     if (this.trackObj) this.renderer.drawStatic(this.trackObj.mesh, vp);
     const dyn = [];
     const time = this.race ? this.race.time : this.attractTime;

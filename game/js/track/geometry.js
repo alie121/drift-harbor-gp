@@ -25,6 +25,10 @@ export function buildTrackGeometry(track) {
       // Sandy beach ring where the harbor island meets the sea.
       if (kind === "harbor" && Math.hypot(cx, cz) > 205) c = shade(rgb(0xe8d29a), 0.92 + rng() * 0.14);
       if (kind === "canyon" && rng() < 0.12) c = shade(rgb(0xb4653a), 0.9 + rng() * 0.2);
+      // Broad radius tonal bands: the far-scale texture layer that
+      // still reads where chequer and speckle have dissolved.
+      const rad = Math.hypot(cx, cz);
+      c = shade(c, 1 + Math.sin(rad / 34) * 0.055 + (rad > 150 ? 0.05 : 0));
       const y = kind === "sky" ? -26 : -0.35;
       quad(out, [gx, y, gz], [gx, y, gz + step], [gx + step, y, gz + step], [gx + step, y, gz], c);
       // Large worn patch spanning neighbouring cells: broad tonal bands
@@ -41,7 +45,7 @@ export function buildTrackGeometry(track) {
       quad(out, [gx + inset, y + 0.03, gz + inset], [gx + inset, y + 0.03, gz + step - inset],
         [gx + step - inset, y + 0.03, gz + step - inset],
         [gx + step - inset, y + 0.03, gz + inset], shade(c, 0.9 + rng() * 0.22));
-      if (rng() < 0.4) {
+      if (rng() < 0.26) {
         const sx = gx + 2 + rng() * 8, sz = gz + 2 + rng() * 8;
         quad(out, [sx, y + 0.05, sz], [sx, y + 0.05, sz + 1.7],
           [sx + 1.7, y + 0.05, sz + 1.7], [sx + 1.7, y + 0.05, sz],
@@ -64,6 +68,24 @@ export function buildTrackGeometry(track) {
         [r0, -1.6 - i * 0.12, r1], [r0, -1.6 - i * 0.12, r0], c);
     }
   }
+  if (kind === "harbor") {
+    // Sun-glitter path on the water: bright streaks aligned with the
+    // sun azimuth so the sea reflects instead of sitting flat.
+    const sunA = Math.atan2(pal.sun[0], pal.sun[2]);
+    for (let i = 0; i < 60; i++) {
+      const r = 232 + rng() * 330;
+      const a = sunA + (rng() - 0.5) * 0.55;
+      const gx = Math.sin(a) * r, gz = Math.cos(a) * r;
+      box(out, gx, -1.32, gz, 4 + rng() * 9, 0.18, 0.8,
+        shade(rgb(0xd8f6ff), 0.8 + rng() * 0.45), a + Math.PI / 2);
+    }
+    // Darker deep-water patches for value contrast against the glitter.
+    for (let i = 0; i < 26; i++) {
+      const a = rng() * Math.PI * 2, r = 240 + rng() * 300;
+      box(out, Math.sin(a) * r, -1.45, Math.cos(a) * r,
+        16 + rng() * 26, 0.16, 6 + rng() * 9, shade(rgb(pal.water), 0.72), a);
+    }
+  }
   if (kind === "sky") {
     // Cloud sea far below, in soft bands.
     for (let i = 0; i < 5; i++) {
@@ -78,7 +100,7 @@ export function buildTrackGeometry(track) {
   const kerbA = rgb(pal.kerbA), kerbB = rgb(pal.kerbB), wall = rgb(pal.wall);
   const hw = track.width / 2;
   const edge = (s, lat, dy = 0) => [s.x + s.nx * lat, s.y + dy, s.z + s.nz * lat];
-  const apron = kind === "canyon" ? rgb(0xc98f47) : kind === "sky" ? rgb(0x9fe8b4) : rgb(0x8a7a5c);
+  const apron = kind === "canyon" ? rgb(0xc98f47) : kind === "sky" ? rgb(0x74cf96) : rgb(0x8a7a5c);
   for (let i = 0; i < TRACK_SAMPLES; i++) {
     const a = track.samples[i], b = track.samples[(i + 1) % TRACK_SAMPLES];
     const seg = Math.floor(i / 6) % 2 === 0;
@@ -117,11 +139,32 @@ export function buildTrackGeometry(track) {
         edge(b, sideSign * (hw + 1.15), 0.16), edge(a, sideSign * (hw + 1.15), 0.16),
         shade(kc, 0.72));
     }
-    // Gravel / grass apron out to the barrier line, noise-shaded.
+    // Polished centre sheen: a lighter worn band down the crown that
+    // catches the eye along the road's vanishing line.
+    quad(out, edge(a, -hw * 0.10, 0.118), edge(b, -hw * 0.10, 0.118),
+      edge(b, hw * 0.10, 0.118), edge(a, hw * 0.10, 0.118),
+      shade(road, 1.13 * noise));
+    // Gravel / grass apron in three value bands: dark contact AO at
+    // the kerb base grading out to sunlit apron at the barrier, so
+    // the road edge has a shadow line instead of a hard colour cut.
     for (const sideSign of [-1, 1]) {
-      quad(out, edge(a, sideSign * (hw + 6.5), -0.06), edge(b, sideSign * (hw + 6.5), -0.06),
-        edge(b, sideSign * (hw + 1.35), 0.0), edge(a, sideSign * (hw + 1.35), 0.0),
-        shade(apron, 0.88 + rng() * 0.22));
+      const apronBands = [
+        [hw + 1.35, hw + 2.1, 0.58],
+        [hw + 2.1, hw + 4.2, 0.86],
+        [hw + 4.2, hw + 6.5, 1.06],
+      ];
+      for (const [l0, l1, f] of apronBands) {
+        quad(out, edge(a, sideSign * l1, -0.06), edge(b, sideSign * l1, -0.06),
+          edge(b, sideSign * l0, 0.0), edge(a, sideSign * l0, 0.0),
+          shade(apron, f * (0.92 + rng() * 0.14)));
+      }
+      // Guardrail shadow strip raking across the apron.
+      if (i % 2 === 0) {
+        quad(out, edge(a, sideSign * (hw + 4.6), -0.03),
+          edge(b, sideSign * (hw + 4.6), -0.03),
+          edge(b, sideSign * (hw + 6.1), -0.03),
+          edge(a, sideSign * (hw + 6.1), -0.03), shade(apron, 0.66));
+      }
     }
     // Cliff skirt under elevated road (sky islands, canyon shelves).
     if (kind !== "harbor") {
@@ -146,7 +189,7 @@ export function buildTrackGeometry(track) {
       }
     }
     // Aggregate speckle and tar seams worn into the asphalt.
-    if (i % 3 === 0) {
+    if (i % 4 === 0) {
       const lat = (rng() * 2 - 1) * (hw - 1.2);
       const p = edge(a, lat, 0.125);
       box(out, p[0], p[1], p[2], 0.85, 0.045, 0.6,

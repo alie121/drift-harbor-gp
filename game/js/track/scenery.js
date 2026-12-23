@@ -2,7 +2,7 @@
 // canyon mesas and tunnel, sky-garden islands, trees, crowds and flags.
 import { clamp, lerp, makeRng } from "../engine/math.js";
 import {
-  box, cone, cylinder, ball, ellipsoid, tube, wedge, torus, quad, tri, ellipse, rgb, shade,
+  box, cone, cylinder, ball, ellipsoid, tube, wedge, torus, quad, tri, ellipse, ring, disc, rgb, shade,
 } from "../engine/mesh.js";
 import { TRACK_SAMPLES } from "./checkpoints.js";
 
@@ -13,11 +13,20 @@ export function buildTrackProps(track, out, rng) {
   // Soft two-layer blob shadow grounding a prop, offset away from the sun
   // like the kart contact shadow; colour is the track ground darkened.
   const groundCol = rgb(track.palette.ground);
+  // Shadow direction from the palette sun: shadows rake away from it,
+  // long and directional instead of a centred ellipse, with a tight
+  // dark contact core (fake AO) where the prop meets the ground.
+  const sunXZ = Math.hypot(track.palette.sun[0], track.palette.sun[2]) || 1;
+  const shX = -track.palette.sun[0] / sunXZ, shZ = -track.palette.sun[2] / sunXZ;
+  const shYaw = Math.atan2(shX, shZ);
   const blob = (x, y, z, rx, rz, yaw = 0) => {
-    ellipse(out, x - rx * 0.16, y + 0.05, z + rz * 0.14, rx, rz,
-      shade(groundCol, 0.74), yaw, 14);
-    ellipse(out, x - rx * 0.08, y + 0.08, z + rz * 0.07, rx * 0.72, rz * 0.72,
-      shade(groundCol, 0.56), yaw, 14);
+    const reach = Math.max(rx, rz);
+    ellipse(out, x + shX * reach * 0.85, y + 0.04, z + shZ * reach * 0.85,
+      rx * 0.78, reach * 1.55, shade(groundCol, 0.80), shYaw, 14);
+    ellipse(out, x + shX * reach * 0.38, y + 0.06, z + shZ * reach * 0.38,
+      rx * 0.92, rz * 1.08, shade(groundCol, 0.66), yaw, 14);
+    ellipse(out, x, y + 0.09, z, rx * 0.66, rz * 0.66,
+      shade(groundCol, 0.48), yaw, 14);
   };
   // --- Shared prop builders -------------------------------------------
   const tree = (x, y, z, s, leafCols) => {
@@ -63,8 +72,13 @@ export function buildTrackProps(track, out, rng) {
         ball(out, q[0], q[1] + 0.22, q[2], 0.27, rgb(pick([0xf2c49b, 0xc98a5e, 0x8a5a3a])), 4, 7);
       }
     }
+    const skirt = at(-2.2, 0, 0.32);
+    box(out, skirt[0], skirt[1], skirt[2], 18.2, 0.65, 8.6, rgb(0x2e343c), yaw);
     const roof = at(-2.6, 0, 6.4);
-    box(out, roof[0], roof[1], roof[2], 18.5, 0.35, 7.5, rgb(pick([0xe23b30, 0x2b6cb0, 0xff8c1a])), yaw, 0.16);
+    const roofCol = pick([0xe23b30, 0x2b6cb0, 0xff8c1a]);
+    box(out, roof[0], roof[1], roof[2], 18.5, 0.55, 6.2, rgb(roofCol), yaw, 0.10);
+    const fascia = at(0.55, 0, 6.05);
+    box(out, fascia[0], fascia[1], fascia[2], 18.5, 0.8, 0.35, rgb(0xf8f8f8), yaw);
     for (const side of [-1, 1]) {
       const p = at(-4.6, side * 8.6, 2.8);
       cylinder(out, p[0], p[1], p[2], 0.22, 5.6, rgb(0x3a4048), 6);
@@ -120,6 +134,7 @@ export function buildTrackProps(track, out, rng) {
           const wyaw = yaw + (rng() - 0.5) * 0.5;
           const wallCol = pick([0xd8cfc0, 0xb8c8d8, 0xe0c8a8, 0xc4d8c0]);
           blob(x, y, z, 6.2, 4.9, wyaw);
+          box(out, x, y + 0.4, z, 9.5, 0.85, 7.5, rgb(0x3a3f46), wyaw);
           box(out, x, y + 2.6, z, 9, 5.2, 7, rgb(wallCol), wyaw);
           wedge(out, x, y + 5.2, z, 9.6, 2.6, 7.6, rgb(pick([0xa83a32, 0x3a5a7a, 0x6b4a2f])), wyaw);
           const fx2 = Math.sin(wyaw), fz2 = Math.cos(wyaw);
@@ -313,6 +328,8 @@ export function buildTrackProps(track, out, rng) {
       const fx = Math.sin(yaw) * dir, fz = Math.cos(yaw) * dir;
       box(out, s.x + fx * 3.75, s.y + 4.4, s.z + fz * 3.75,
         track.width + 2.5, 8.8, 0.4, rgb(0x1c1410), yaw);
+      box(out, s.x + fx * 3.8, s.y + 0.8, s.z + fz * 3.8,
+        track.width + 3.4, 1.7, 0.5, rgb(0x0d0906), yaw);
       for (let li = -2; li <= 2; li++) {
         ball(out, s.x + fx * 4.0 + s.nx * li * 3.4, s.y + 8.6,
           s.z + fz * 4.0 + s.nz * li * 3.4, 0.42, rgb(0xffd23e), 5, 7);
@@ -391,61 +408,99 @@ export function buildTrackProps(track, out, rng) {
   const boardCols = kind === "canyon" ? [0xf07d18, 0xe23b30, 0xffd23e]
     : kind === "sky" ? [0xff5d8f, 0x9b7bff, 0x5ac8fa]
     : [0x2b6cb0, 0xe23b30, 0x16a3b8];
-  for (let i = 0; i < 24; i++) {
-    const s = track.sampleAt((i / 24 + 0.02) % 1);
+  for (let i = 0; i < 36; i++) {
+    const s = track.sampleAt((i / 36 + 0.015) % 1);
     const sideSign = i % 2 ? 1 : -1;
-    const lat = sideSign * (hw + 2.6);
+    const lat = sideSign * (hw + 2.45);
     const x = s.x + s.nx * lat, z = s.z + s.nz * lat;
     const yaw = Math.atan2(s.tx, s.tz);
     blob(x, s.y - 0.1, z, 1.5, 2.9, yaw);
     if (i % 3 === 0) {
-      // Sponsor board on two posts, bright face toward the road.
+      // Sponsor board: posts, framed face, diagonal stripes and a
+      // round logo disc so it reads as signage, not a blank slab.
       for (const off of [-1.9, 1.9]) {
         box(out, x + s.tx * off, s.y + 0.45, z + s.tz * off,
           0.22, 0.95, 0.22, rgb(0x3a4048), yaw);
       }
-      box(out, x, s.y + 1.05, z, 0.18, 1.25, 4.8, rgb(boardCols[i % 3]), yaw);
-      box(out, x - s.nx * sideSign * 0.13, s.y + 1.05, z - s.nz * sideSign * 0.13,
-        0.1, 0.55, 4.0, rgb(0xf8f8f8), yaw);
-    } else {
-      // Tyre stack: three banded rings, red/white/dark.
-      const tyreCols = [0xe23b30, 0xf5f2ea, 0x2b2f36];
-      for (let t = 0; t < 3; t++) {
-        cylinder(out, x, s.y + 0.3 + t * 0.56, z, 0.92, 0.56,
-          rgb(tyreCols[(t + i) % 3]), 12);
+      const face = boardCols[i % 3];
+      box(out, x, s.y + 1.08, z, 0.2, 1.35, 5.0, rgb(0x22364f), yaw);
+      box(out, x - s.nx * sideSign * 0.12, s.y + 1.08, z - s.nz * sideSign * 0.12,
+        0.12, 1.16, 4.8, rgb(face), yaw);
+      for (let stripe = -2; stripe <= 2; stripe++) {
+        box(out, x - s.nx * sideSign * 0.2 + s.tx * stripe * 0.92,
+          s.y + 1.08, z - s.nz * sideSign * 0.2 + s.tz * stripe * 0.92,
+          0.08, 1.16, 0.34, rgb(stripe % 2 ? 0xf8f8f8 : 0x22364f), yaw, 0, 0.5);
       }
-      cylinder(out, x + s.tx * 1.9, s.y + 0.3, z + s.tz * 1.9, 0.92, 0.56,
-        rgb(tyreCols[i % 3]), 12);
-      cylinder(out, x + s.tx * 1.9, s.y + 0.86, z + s.tz * 1.9, 0.92, 0.56,
-        rgb(tyreCols[(i + 1) % 3]), 12);
+      const logoYaw = Math.atan2(-s.nx * sideSign, -s.nz * sideSign);
+      torus(out, x - s.nx * sideSign * 0.26, s.y + 1.08,
+        z - s.nz * sideSign * 0.26, 0.34, 0.14, rgb(0xffd23e), logoYaw, 0, 12);
+      ball(out, x - s.nx * sideSign * 0.28, s.y + 1.08,
+        z - s.nz * sideSign * 0.28, 0.2, rgb(0xf8f8f8), 5, 8);
+    } else {
+      // Tyre stack: real tori with a visible centre hole and a pale
+      // top highlight ring, red/white/dark — never solid barrels.
+      const tyreCols = [0xe23b30, 0xf5f2ea, 0x2b2f36];
+      const stack = (ox, oz, tiers, seed) => {
+        for (let t = 0; t < tiers; t++) {
+          const col = rgb(tyreCols[(t + seed) % 3]);
+          const cy = s.y + 0.27 + t * 0.54;
+          cylinder(out, x + ox, cy, z + oz, 0.8, 0.54, col, 14);
+          // Tread groove band around the sidewall.
+          cylinder(out, x + ox, cy, z + oz, 0.83, 0.14, shade(col, 0.62), 14);
+        }
+        // Top face: pale annulus ring with a dark recessed centre
+        // hole, so the stack reads as tyres from the chase camera.
+        const topY = s.y + 0.27 + (tiers - 1) * 0.54 + 0.28;
+        const topCol = rgb(tyreCols[(tiers - 1 + seed) % 3]);
+        ring(out, x + ox, topY, z + oz, 0.36, 0.8, shade(topCol, 1.18), 16);
+        disc(out, x + ox, topY - 0.16, z + oz, 0.38, rgb(0x10131a), 12);
+        ring(out, x + ox, topY - 0.02, z + oz, 0.36, 0.46, shade(topCol, 0.55), 14);
+      };
+      stack(0, 0, 3, i);
+      stack(s.tx * 2.0, s.tz * 2.0, 2, i + 1);
     }
   }
-  // Distant hills / mesas / islands silhouettes, layered for depth.
+  // Lamp row: repeated scale markers shrinking to the horizon.
+  for (let i = 0; i < 18; i++) {
+    const s = track.sampleAt((i / 18 + 0.03) % 1);
+    const sideSign = i % 2 ? 1 : -1;
+    lampPost(s.x + s.nx * sideSign * (hw + 7.4), s.y,
+      s.z + s.nz * sideSign * (hw + 7.4), Math.atan2(-s.nx * sideSign, -s.nz * sideSign));
+  }
+  // Distant silhouette layers in three value tiers — near ring dark
+  // and saturated, far ring pale and cool — each sunk into a flat
+  // haze annulus so the horizon stacks instead of ending at one line.
   const rng2 = makeRng(4242);
-  for (let layer = 0; layer < 2; layer++) {
+  const mixCol = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  for (let layer = 0; layer < 3; layer++) {
+    const hazeR = 238 + layer * 92;
+    const hazeY = kind === "sky" ? -24 - layer * 6 : -1.2 + layer * 0.7;
+    ring(out, 0, hazeY, 0, hazeR, hazeR + 130,
+      mixCol(rgb(track.palette.ground), track.palette.fog, 0.55 + layer * 0.16), 40);
     for (let i = 0; i < 15; i++) {
       const a = (i / 15) * Math.PI * 2 + rng2() * 0.24 + layer * 0.21;
-      const r = 262 + layer * 85 + rng2() * 55;
+      const r = 248 + layer * 88 + rng2() * 52;
       const x = Math.sin(a) * r, z = Math.cos(a) * r;
-      const baseY = kind === "sky" ? -20 - layer * 7 : -2;
-      const h = (19 + rng2() * 19) * (layer ? 1.35 : 1);
+      const baseY = kind === "sky" ? -22 - layer * 7 : -2;
+      const h = (19 + rng2() * 19) * (1 + layer * 0.38);
       const baseCol = kind === "canyon" ? rgb(0xb4653a)
         : shade(rgb(track.palette.ground), 0.8);
+      const tier = mixCol(shade(baseCol, 0.60), track.palette.fog, layer * 0.20);
       if (kind === "canyon") {
         box(out, x, baseY + h / 2, z, 66 + rng2() * 40, h, 46 + rng2() * 26,
-          shade(baseCol, 0.9 - layer * 0.12), a);
+          tier, a);
         box(out, x, baseY + h + 2.2, z, 50 + rng2() * 30, 4.4, 36,
-          shade(baseCol, 1.02 - layer * 0.12), a);
+          shade(tier, 1.10), a);
+        box(out, x, baseY + h * 0.45, z, 70 + rng2() * 38, 3.2, 50,
+          shade(tier, 0.88), a + 0.03);
       } else if (kind === "sky") {
         ellipsoid(out, x, baseY + h * 0.55, z, 42 + rng2() * 24, h * 0.42,
-          34 + rng2() * 18, shade(rgb(0xffffff), 0.97 - layer * 0.05), a, 6, 10);
-        cone(out, x, baseY - 4, z, 30 + rng2() * 16, h * 0.8,
-          shade(rgb(0x9a7b5f), 0.92 - layer * 0.1), 8);
+          34 + rng2() * 18, mixCol(rgb(0xffffff), track.palette.fog, layer * 0.22), a, 6, 10);
+        cone(out, x, baseY - 4, z, 30 + rng2() * 16, h * 0.8, tier, 8);
       } else {
-        cone(out, x, baseY, z, 58 + rng2() * 36, h,
-          shade(baseCol, 0.92 - layer * 0.13), 8);
+        cone(out, x, baseY, z, 58 + rng2() * 36, h, tier, 8);
         cone(out, x + 26, baseY, z + 12, 34 + rng2() * 20, h * 0.66,
-          shade(baseCol, 1.0 - layer * 0.13), 8);
+          shade(tier, 1.08), 8);
       }
     }
   }
