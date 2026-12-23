@@ -502,11 +502,18 @@ export function buildTrackProps(track, out, rng) {
         const bankY = baseY + h * 0.72 + 17 + layer * 9;
         const bankCol = [2.0, 2.08, 2.2];
         const bw = 40 + rng2() * 22;
-        ellipsoid(out, x, bankY, z, bw, h * 0.13, bw * 0.72, bankCol, a, 5, 9);
-        ellipsoid(out, x + bw * 0.55, bankY + 1.6, z + bw * 0.18,
-          bw * 0.62, h * 0.11, bw * 0.5, [1.92, 2.0, 2.14], a + 0.4, 5, 8);
-        ellipsoid(out, x - bw * 0.58, bankY + 1.1, z - bw * 0.14,
-          bw * 0.55, h * 0.10, bw * 0.46, [1.85, 1.94, 2.1], a - 0.3, 5, 8);
+        // Three vapour tiers — broad base, shoulder masses and a
+        // smaller bright crown — so the horizon bank has a silhouette
+        // with volume, not a single flat white band.
+        ellipsoid(out, x, bankY, z, bw, h * 0.16, bw * 0.72, bankCol, a, 5, 8);
+        ellipsoid(out, x + bw * 0.55, bankY + 1.8, z + bw * 0.18,
+          bw * 0.62, h * 0.14, bw * 0.5, [1.96, 2.04, 2.16], a + 0.4, 4, 8);
+        ellipsoid(out, x - bw * 0.58, bankY + 1.3, z - bw * 0.14,
+          bw * 0.55, h * 0.13, bw * 0.46, [1.9, 1.99, 2.13], a - 0.3, 4, 8);
+        ellipsoid(out, x - bw * 0.12, bankY + h * 0.27, z - bw * 0.04,
+          bw * 0.48, h * 0.18, bw * 0.4, [2.12, 2.18, 2.3], a + 0.2, 4, 8);
+        ellipsoid(out, x + bw * 0.34, bankY + h * 0.21, z + bw * 0.1,
+          bw * 0.34, h * 0.14, bw * 0.32, [2.06, 2.13, 2.25], a - 0.5, 4, 7);
         cone(out, x, baseY - 10, z, 24 + rng2() * 12, h * 0.62,
           mixCol(tier, track.palette.fog, 0.45), 8);
       } else {

@@ -130,8 +130,19 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2038;
 .route-dot { width: 19px; height: 19px; border-radius: 50%;
   border: 3px solid rgba(255,255,255,.85); box-shadow: 0 2px 6px rgba(0,0,0,.45); }
 .route-arrow { font-size: 17px; font-weight: 900; color: #ffd23e; }
-.scope-meta { font-size: 15px; white-space: nowrap; font-weight: 900; letter-spacing: .4px;
-  color: #ffe9a8; line-height: 1.3; margin-top: 2px; }
+.scope-meta { display: flex; align-items: flex-end; justify-content: center;
+  gap: 14px; min-height: 31px; margin-top: 3px; color: #ffe9a8; }
+.lap-meta { display: inline-flex; align-items: center; gap: 3px;
+  font-size: 25px; line-height: 1; font-weight: 950; }
+.lap-icon { font-size: 27px; line-height: 1; color: #54c8ff; }
+.diff-bars { display: inline-flex; align-items: flex-end; gap: 4px; height: 25px; }
+.diff-bars i { display: block; width: 10px; border-radius: 3px 3px 1px 1px;
+  background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); }
+.diff-bars i:nth-child(1) { height: 11px; }
+.diff-bars i:nth-child(2) { height: 18px; }
+.diff-bars i:nth-child(3) { height: 25px; }
+.diff-bars i.on { background: #ffd23e; border-color: #fff3b0;
+  box-shadow: 0 0 7px rgba(255,210,62,.55); }
 .track-map { display: block; margin: 3px auto 1px; width: 128px; height: 68px; }
 .item-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .item-chip { display: flex; align-items: center; gap: 5px; padding: 4px 10px 4px 7px;

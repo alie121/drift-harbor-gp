@@ -2,7 +2,7 @@
 // star power, lightning, coin magnet) and collectible coin lines. Pickup
 // odds are weighted by race position so trailing karts get comeback tools.
 import { clamp } from "../engine/math.js";
-import { box, coin, disc, ellipsoid, ring, star, rgb, shade } from "../engine/mesh.js";
+import { box, coin, disc, ellipsoid, ring, star, tube, rgb, shade } from "../engine/mesh.js";
 import { applyImpact } from "./collision.js";
 
 export const ITEMS = {
@@ -323,13 +323,28 @@ export class ItemSystem {
       [px, pz] = at(-2.05);
       box(out, px, m.y, pz, 0.14, 1.0, 0.7, rgb(0x22364f), yaw, 0.38);
       box(out, px, m.y, pz, 1.05, 0.14, 0.7, rgb(0x22364f), yaw, 0, 0.38);
-      // Smoke trail: small bright puffs (colour past white so the
-      // shaded side stays vapour-pale, never grey boulders).
-      for (let i = 0; i < 5; i++) {
-        const [tx, tz] = at(-3.6 - i * 0.7);
-        const puff = 0.16 + i * 0.05;
-        ellipsoid(out, tx, m.y + Math.sin(time * 7 + i * 1.9) * 0.12, tz,
-          puff, puff * 0.78, puff, [1.7, 1.78, 1.92], yaw, 5, 8);
+      // Smoke trail: one continuous, expanding vapour ribbon rather
+      // than separated balls. A tapered core joins densely overlapping
+      // elongated puffs; colour walks from bright exhaust vapour toward
+      // sky blue, which fades it against the sky in the opaque pass.
+      const trailPoint = (i) => {
+        const d = -3.4 - i * 0.3;
+        const [tx, tz] = at(d);
+        return [tx, m.y + i * 0.035 + Math.sin(time * 7 + i * 0.85) * 0.045, tz];
+      };
+      for (let i = 0; i < 13; i++) {
+        const t = i / 12;
+        const fade = [
+          1.72 - t * 0.72,
+          1.82 - t * 0.58,
+          1.98 - t * 0.34,
+        ];
+        tube(out, trailPoint(i), trailPoint(i + 1),
+          0.11 + Math.sin(t * Math.PI) * 0.13, fade, 6);
+        const [tx, ty, tz] = trailPoint(i);
+        const puff = 0.16 + Math.sin(t * Math.PI) * 0.19;
+        ellipsoid(out, tx, ty, tz, puff, puff * 0.68, puff * 1.35,
+          fade, yaw, 5, 8);
       }
       // Compact two-stage flame, narrower than the body so the white
       // cylinder and red nose stay the read, not a gold balloon.

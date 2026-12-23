@@ -238,8 +238,11 @@ export function setupShot(game, name) {
     game.attractTime = 14;
     const s = game.trackObj.sampleAt(0.995);
     const ahead = game.trackObj.sampleAt(0.045);
-    game.camera.eye = [s.x - s.tx * 17 + s.nx * 3.5, s.y + 6.5, s.z - s.tz * 17 + s.nz * 3.5];
-    game.camera.target = [ahead.x, ahead.y + 2.2, ahead.z];
+    // Higher and farther back than a chase view so several grid rows
+    // show in the centre gap — the 10-kart claim is visible, not just
+    // asserted by the dots on the right panel.
+    game.camera.eye = [s.x - s.tx * 24 + s.nx * 2.2, s.y + 9.5, s.z - s.tz * 24 + s.nz * 2.2];
+    game.camera.target = [ahead.x, ahead.y + 1.4, ahead.z];
   }
   // Keep the collision tier flash; clear stale messages elsewhere.
   if (name !== "collision") clearMessage();

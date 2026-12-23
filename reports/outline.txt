@@ -1,27 +1,27 @@
 game/index.html  977 bytes  29 lines  decl: (none)
-game/css/style.css  9112 bytes  139 lines  decl: (none)
-game/js/effects.js  18426 bytes  394 lines  decl: emitKartFx, handleRaceEvents, flashVignette, drawAmbientLife
-game/js/engine/audio.js  8618 bytes  216 lines  decl: GameAudio
+game/css/style.css  10239 bytes  157 lines  decl: (none)
+game/js/effects.js  18958 bytes  400 lines  decl: emitKartFx, handleRaceEvents, flashVignette, drawAmbientLife
+game/js/engine/audio.js  8903 bytes  220 lines  decl: GameAudio
 game/js/engine/camera.js  2762 bytes  79 lines  decl: CAMERA_MODES, ChaseCamera
 game/js/engine/gl.js  11626 bytes  290 lines  decl: Renderer
 game/js/engine/input.js  1698 bytes  54 lines  decl: DEFAULT_KEYS, Input
 game/js/engine/math.js  2878 bytes  93 lines  decl: clamp, lerp, TAU, wrapAngle, makeRng, v3, mat4, formatTime, ordinal
-game/js/engine/mesh.js  12850 bytes  289 lines  decl: rgb, shade, tri, quad, box, cylinder, wheel, tube, ellipsoid, wedge, ellipse, coin, star, torus, cone, disc, ring, ball
+game/js/engine/mesh.js  13041 bytes  292 lines  decl: rgb, shade, tri, quad, box, cylinder, wheel, tube, ellipsoid, wedge, ellipse, coin, star, torus, cone, disc, ring, ball
 game/js/engine/particles.js  3703 bytes  100 lines  decl: Particles
 game/js/kart/ai.js  3836 bytes  87 lines  decl: DIFFICULTY, aiInput, shapeAiThrottle, aiWantsItem
 game/js/kart/collision.js  4881 bytes  118 lines  decl: tierOf, applyImpact, CollisionSystem
-game/js/kart/items.js  14417 bytes  360 lines  decl: ITEMS, rollItem, ItemSystem
-game/js/kart/physics.js  21817 bytes  467 lines  decl: KART_TYPES, RACERS, Kart
+game/js/kart/items.js  15120 bytes  377 lines  decl: ITEMS, rollItem, ItemSystem
+game/js/kart/physics.js  21816 bytes  467 lines  decl: KART_TYPES, RACERS, Kart
 game/js/main.js  11754 bytes  283 lines  decl: Game
-game/js/modes/menu-screens.js  12322 bytes  298 lines  decl: GRAND_PRIX, SINGLE_RACE, TIME_TRIAL, BATTLE, GAME_MODES, MODE_COUNT, ITEM_COUNT, RACER_COUNT, showTitleScreen, showCupSelect, showTrackSelect, showSingleSetup, showKartSelect
+game/js/modes/menu-screens.js  12907 bytes  309 lines  decl: GRAND_PRIX, SINGLE_RACE, TIME_TRIAL, BATTLE, GAME_MODES, MODE_COUNT, ITEM_COUNT, RACER_COUNT, showTitleScreen, showCupSelect, showTrackSelect, showSingleSetup, showKartSelect
 game/js/modes/race-flow.js  7890 bytes  186 lines  decl: beginPendingRace, startCupRace, showOptionsScreen, applyOptions, showPauseScreen, onRaceResults, showResultsPanel
 game/js/race/race.js  4920 bytes  148 lines  decl: Race
 game/js/race/scoring.js  441 bytes  12 lines  decl: GP_POINTS, pointsFor, cupStandings
 game/js/save.js  1544 bytes  56 lines  decl: defaultSave, loadSave, storeSave, resetSave
-game/js/screenshots-scene.js  10491 bytes  246 lines  decl: setupShot
+game/js/screenshots-scene.js  10680 bytes  249 lines  decl: setupShot
 game/js/track/checkpoints.js  3167 bytes  83 lines  decl: TRACK_SAMPLES, catmullRomPoint, sampleAtTrack, nearestTrackIndex, groundAtTrack, gridSlotAt, checkpointOfIndex
 game/js/track/geometry.js  15247 bytes  317 lines  decl: buildTrackGeometry
-game/js/track/scenery.js  27124 bytes  510 lines  decl: buildTrackProps
+game/js/track/scenery.js  28150 bytes  526 lines  decl: buildTrackProps
 game/js/track/track.js  3762 bytes  98 lines  decl: Track
 game/js/track/tracks.js  3585 bytes  86 lines  decl: TRACKS, CUPS, trackById, TRACK_COUNT, CUP_COUNT, CUP_RACE_COUNT
 game/js/ui/hud.js  7121 bytes  177 lines  decl: Hud

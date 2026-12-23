@@ -125,12 +125,22 @@ export function showTitleScreen(game) {
   for (const cup of CUPS) {
     const card = document.createElement("button");
     card.className = "scope-card cup-card";
+    // Icon + number meta: a lap loop and difficulty bars read at
+    // thumbnail size where "3 LAPS · NORMAL" clipped and turned to mush.
+    const level = { easy: 1, normal: 2, hard: 3 }[cup.difficulty] || 1;
+    const bars = [1, 2, 3].map((n) =>
+      `<i class="${n <= level ? "on" : ""}"></i>`).join("");
     card.innerHTML = `
       <div class="cup-icon">${CUP_ICONS[cup.id] || "★"}</div>
       <div class="scope-name">${cup.name}</div>
       <div class="scope-route">${cup.tracks.map((t) =>
         `<span class="route-dot" style="background:${TRACK_ACCENTS[t]}" title="${trackById(t).name}"></span>`).join("<span class=\"route-arrow\">→</span>")}</div>
-      <div class="scope-meta">${cup.laps} LAPS · ${DIFFICULTY[cup.difficulty].name.toUpperCase()}</div>`;
+      <div class="scope-meta" role="img"
+        aria-label="${cup.laps} laps, ${DIFFICULTY[cup.difficulty].name} difficulty"
+        title="${cup.laps} laps · ${DIFFICULTY[cup.difficulty].name}">
+        <span class="lap-meta"><span class="lap-icon">⟳</span>${cup.laps}</span>
+        <span class="diff-bars">${bars}</span>
+      </div>`;
     cupRow.appendChild(card);
     game.menus.register(card, () => {
       game.pending = { mode: "gp", cup };

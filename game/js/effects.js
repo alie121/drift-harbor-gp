@@ -207,15 +207,21 @@ export function drawAmbientLife(game, out, time) {
     // plain white puff shades to grey; vapour needs the headroom.
     const tint = kind === "canyon" ? [2.15, 2.0, 1.75] : [2.05, 2.12, 2.25];
     const belly = kind === "canyon" ? [1.95, 1.75, 1.45] : [1.85, 1.95, 2.18];
-    // Smoother puffs (more segments, rounder profile) so near clouds
-    // read as vapour, not faceted slabs.
-    const seg = layer === 0 ? [6, 10] : [5, 8];
-    ellipsoid(out, cx, cy, cz, 11.5 * s, 3.1 * s, 7.5 * s, tint, i * 0.7, seg[0], seg[1]);
-    ellipsoid(out, cx + 8.5 * s, cy - 1.0, cz + 2, 9.5 * s, 3.4 * s, 6.5 * s,
-      tint.map((v) => v * 0.96), i, seg[0] - 1, seg[1] - 1);
-    ellipsoid(out, cx - 9 * s, cy - 1.4, cz - 1.5, 8 * s, 3.0 * s, 5.8 * s,
-      tint.map((v) => v * 0.93), i * 1.3, seg[0] - 1, seg[1] - 1);
-    ellipsoid(out, cx + 1.5 * s, cy - 1.7 * s, cz, 9.5 * s, 1.35 * s, 6 * s,
+    // Tiered compound puffs: a broad vapour base, a brighter middle
+    // mass and two smaller crowns, so even horizon clouds have volume
+    // instead of reading as one flat white strip. Segment counts are
+    // trimmed on the broad parts to pay for the crowns.
+    const seg = layer === 0 ? [5, 8] : [4, 7];
+    ellipsoid(out, cx, cy, cz, 11.5 * s, 3.4 * s, 7.5 * s, tint, i * 0.7, seg[0], seg[1]);
+    ellipsoid(out, cx + 8.5 * s, cy - 0.7, cz + 2, 9.5 * s, 3.5 * s, 6.5 * s,
+      tint.map((v) => v * 0.97), i, seg[0] - 1, seg[1] - 1);
+    ellipsoid(out, cx - 9 * s, cy - 1.0, cz - 1.5, 8 * s, 3.2 * s, 5.8 * s,
+      tint.map((v) => v * 0.95), i * 1.3, seg[0] - 1, seg[1] - 1);
+    ellipsoid(out, cx - 2.5 * s, cy + 2.6 * s, cz - 0.5, 7.2 * s, 2.9 * s, 5.2 * s,
+      tint.map((v) => v * 1.04), i * 0.9, seg[0] - 1, seg[1] - 1);
+    ellipsoid(out, cx + 4.8 * s, cy + 2.1 * s, cz + 1.2, 5.6 * s, 2.4 * s, 4.4 * s,
+      tint.map((v) => v * 1.02), i * 1.7, seg[0] - 1, seg[1] - 1);
+    ellipsoid(out, cx + 1.5 * s, cy - 1.8 * s, cz, 9.5 * s, 1.25 * s, 6 * s,
       belly, i * 0.7, seg[0] - 1, seg[1] - 1);
   }
   // Far bird flock: tiny pale silhouettes at twice the near birds'

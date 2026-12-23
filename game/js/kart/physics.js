@@ -248,7 +248,7 @@ export class Kart {
   draw(out, time, alphaPass = false) {
     if (alphaPass) {
       if (this.shieldTimer > 0) {
-        ball(out, this.x, this.y + 1.05, this.z, 1.95, rgb(0x54c8ff), 10, 16);
+        ball(out, this.x, this.y + 1.05, this.z, 1.95, rgb(0x54c8ff), 8, 13);
       }
       return;
     }

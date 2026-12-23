@@ -92,6 +92,7 @@ export class GameAudio {
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     osc.connect(gain);
     gain.connect(this.sfxGain);
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
   }
@@ -111,6 +112,7 @@ export class GameAudio {
     src.connect(filter);
     filter.connect(gain);
     gain.connect(this.sfxGain);
+    src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); };
     src.start(t0);
     src.stop(t0 + dur + 0.02);
   }
@@ -190,6 +192,7 @@ export class GameAudio {
       gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + stepMs / 1000 * 0.92);
       osc.connect(gain);
       gain.connect(this.musicGain);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
       osc.start();
       osc.stop(this.ctx.currentTime + stepMs / 1000);
       if (this.musicStep % 4 === 0) { // bass pulse
@@ -201,6 +204,7 @@ export class GameAudio {
         bg.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.4);
         b.connect(bg);
         bg.connect(this.musicGain);
+        b.onended = () => { b.disconnect(); bg.disconnect(); };
         b.start();
         b.stop(this.ctx.currentTime + 0.42);
       }
