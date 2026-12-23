@@ -112,8 +112,8 @@ export function setupShot(game, name) {
     const p = game.player;
     const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
     game.trackObj.coins.slice(0, 6).forEach((coin, i) => {
-      const d = 12 + i * 3.0;
-      const lat = 5.2 - Math.sin((i / 5) * Math.PI) * 1.6;
+      const d = 10 + i * 3.0;
+      const lat = 6.4 - Math.sin((i / 5) * Math.PI) * 1.0;
       coin.active = true;
       coin.x = p.x + fx * d + fz * lat;
       coin.z = p.z + fz * d - fx * lat;
@@ -124,7 +124,33 @@ export function setupShot(game, name) {
     box.x = p.x + fx * 18 + fz * 6.2;
     box.z = p.z + fz * 18 - fx * 6.2;
     box.y = p.groundY;
+    // Twin drift skid marks arcing in from behind the player fill the
+    // lower foreground with the slide the pose is selling, instead of
+    // empty asphalt. Same quad format the live drift system records.
+    game.skids = [];
+    for (const side of [-1, 1]) {
+      let prev = null;
+      for (let d = 1.1; d <= 8.6; d += 0.75) {
+        const frac = 0.03 - d / game.trackObj.length;
+        const smp = game.trackObj.sampleAt(((frac % 1) + 1) % 1);
+        const lat = 1.5 + side * 1.06 - d * d * 0.035;
+        const pt = [smp.x + smp.nx * lat, smp.z + smp.nz * lat, smp.y];
+        if (prev) {
+          game.skids.push([prev[0], prev[1], pt[0], pt[1],
+            Math.max(prev[2], pt[2]) + 0.19, smp.tz, smp.tx]);
+        }
+        prev = pt;
+      }
+    }
     game.particles.clear();
+    // Drift sparks at the rear tyres, so the
+    // foreground action reaches the bottom of the frame.
+    for (const side of [-1, 1]) {
+      const wx = p.x - fx * 1.2 + fz * side * 1.06;
+      const wz = p.z - fz * 1.2 - fx * side * 1.06;
+      game.particles.burst(wx, p.groundY + 0.35, wz, 18, 0x54c8ff, 3.4, 0.45, "spark", 0.13);
+    }
+    game.particles.update(0.08);
     // Closer and lower than a chase view, three-quarter on the player:
     // the kart fills the foreground and the empty asphalt apron below
     // it shrinks, while the field ahead still reads.
@@ -140,11 +166,10 @@ export function setupShot(game, name) {
     // sparks and thin shockwave rings at the contact point, tier flash
     // up. Timer and speed match a lap-2 impact still rolling.
     const rival = game.karts[1];
-    placeOnTrack(game, game.player, 0.47, 4.4, 17);
-    // Rival right against the player's flank on the asphalt (lateral gap
-    // 2.8, barely ahead), spun across the player's line, so the contact
-    // point sits between two large karts dominating the centre frame.
-    placeRelative(game, rival, 3.6, -1.5, 9);
+    placeOnTrack(game, game.player, 0.47, 2.1, 17);
+    // Rival spun across the player's line just ahead-right, close enough
+    // that the spark burst bridges the two large karts in centre frame.
+    placeRelative(game, rival, 5.0, -2.8, 9);
     rival.heading = game.player.heading - 0.85;
     rival.vx = Math.sin(rival.heading) * 9;
     rival.vz = Math.cos(rival.heading) * 9;
@@ -156,25 +181,42 @@ export function setupShot(game, name) {
     game.player.heldItem = "shield";
     game.player.position = 2;
     game.race.time = 41.2;
-    // Third kart up the road on the asphalt near the player's side, not
-    // stranded on the sand at this bend.
+    // Third kart farther up the road, small in the left background so
+    // the crash pair keeps the frame.
     const third = game.karts[3];
-    placeRelative(game, third, 13, 6.6, 30);
+    placeRelative(game, third, 26, 3.2, 30);
     clearField(game, [rival, third]);
     const cx = (game.player.x + rival.x) / 2;
     const cz = (game.player.z + rival.z) / 2;
     const cy = game.player.groundY;
+    // Crash skid arcs trailing in from behind the player, so the
+    // foreground slope carries the slide instead of sitting empty.
+    game.skids = [];
+    for (const side of [-1, 1]) {
+      let prev = null;
+      for (let d = 1.1; d <= 7.6; d += 0.75) {
+        const frac = 0.47 - d / game.trackObj.length;
+        const smp = game.trackObj.sampleAt(((frac % 1) + 1) % 1);
+        const lat = 2.1 + side * 1.06 + d * d * 0.03;
+        const pt = [smp.x + smp.nx * lat, smp.z + smp.nz * lat, smp.y];
+        if (prev) {
+          game.skids.push([prev[0], prev[1], pt[0], pt[1],
+            Math.max(prev[2], pt[2]) + 0.19, smp.tz, smp.tx]);
+        }
+        prev = pt;
+      }
+    }
     game.particles.clear();
-    game.particles.burst(cx, cy + 1.5, cz, 46, 0xfff3b0, 10, 0.7, "spark", 0.11);
-    game.particles.burst(cx, cy + 1.5, cz, 22, 0xffb03a, 8, 0.65, "spark", 0.1);
-    game.particles.burst(cx, cy + 0.5, cz, 7, 0xd8c9a8, 5, 0.85, "dust", 0.16);
+    game.particles.burst(cx, cy + 1.5, cz, 30, 0xffd23e, 11, 0.7, "spark", 0.085);
+    game.particles.burst(cx, cy + 1.5, cz, 14, 0xff8c1a, 9, 0.65, "spark", 0.08);
+    game.particles.burst(cx, cy + 0.5, cz, 5, 0xd8c9a8, 5, 0.85, "dust", 0.14);
     game.particles.shockwave(cx, cy, cz, 0xffd23e, 7, 0.75);
     game.particles.shockwave(cx, cy, cz, 0xffffff, 5, 0.6);
     game.particles.update(0.1);
     game.hud.flash("CRASH!", 1.1);
     // Closer and lower: both karts dominate and the empty banked slope
     // that filled the lower frame is cropped to a foreground edge.
-    frameCamera(game, 6.8, 1.1, 2.55, 3.0, 0.75);
+    frameCamera(game, 6.6, 0.1, 2.65, 5.2, 0.8);
   } else if (name === "items") {
     game.startRace({
       mode: "gp", trackId: "sky", laps: 3, aiCount: 9,
@@ -186,9 +228,9 @@ export function setupShot(game, name) {
     // centre-frame at the blue target, the green rival is smaller up
     // the road. No star rainbow or shrink competing; timer matches lap 2.
     const target = game.karts[2];
-    placeOnTrack(game, game.player, 0.4, -3.2, 36);
+    placeOnTrack(game, game.player, 0.42, -3.0, 36);
     game.player.position = 3;
-    placeRelative(game, target, 15.5, 3.4, 30);
+    placeRelative(game, target, 16.0, 3.4, 30);
     target.position = 2;
     const alongside = game.karts[3];
     placeRelative(game, alongside, 15, -8.6, 33);
@@ -235,11 +277,9 @@ export function setupShot(game, name) {
     for (const coin of game.trackObj.coins) {
       if (Math.hypot(coin.x - pp.x, coin.z - pp.z) < 21) coin.active = false;
     }
-    // Closer, less offset chase view: player dominates the foreground
-    // and the missile still reads in profile against the road.
-    // Slightly farther and less offset so the kerb tyre stack stops
-    // out-sizing the missile, which now flies nearer the camera.
-    frameCamera(game, 7.8, -1.8, 2.8, 8.5, 0.7);
+    // Staging starts past the kerb tyre stack that used to out-size the
+    // missile; the chase view keeps player and missile dominant.
+    frameCamera(game, 7.5, -1.3, 2.9, 8.5, 0.85);
   } else if (name === "scope") {
     // The mode-select hub itself: modes, 3 cups, 3 track maps, 7 items
     // and the 10-kart grid, with the parked grid and harbor alive in

@@ -11,14 +11,14 @@ game/js/engine/particles.js  3842 bytes  102 lines  decl: Particles
 game/js/kart/ai.js  3836 bytes  87 lines  decl: DIFFICULTY, aiInput, shapeAiThrottle, aiWantsItem
 game/js/kart/collision.js  4881 bytes  118 lines  decl: tierOf, applyImpact, CollisionSystem
 game/js/kart/items.js  15120 bytes  377 lines  decl: ITEMS, rollItem, ItemSystem
-game/js/kart/physics.js  22165 bytes  473 lines  decl: KART_TYPES, RACERS, Kart
+game/js/kart/physics.js  22445 bytes  476 lines  decl: KART_TYPES, RACERS, Kart
 game/js/main.js  11754 bytes  283 lines  decl: Game
 game/js/modes/menu-screens.js  12907 bytes  309 lines  decl: GRAND_PRIX, SINGLE_RACE, TIME_TRIAL, BATTLE, GAME_MODES, MODE_COUNT, ITEM_COUNT, RACER_COUNT, showTitleScreen, showCupSelect, showTrackSelect, showSingleSetup, showKartSelect
 game/js/modes/race-flow.js  7890 bytes  186 lines  decl: beginPendingRace, startCupRace, showOptionsScreen, applyOptions, showPauseScreen, onRaceResults, showResultsPanel
 game/js/race/race.js  4920 bytes  148 lines  decl: Race
 game/js/race/scoring.js  441 bytes  12 lines  decl: GP_POINTS, pointsFor, cupStandings
 game/js/save.js  1544 bytes  56 lines  decl: defaultSave, loadSave, storeSave, resetSave
-game/js/screenshots-scene.js  11627 bytes  264 lines  decl: setupShot
+game/js/screenshots-scene.js  13257 bytes  304 lines  decl: setupShot
 game/js/track/checkpoints.js  3167 bytes  83 lines  decl: TRACK_SAMPLES, catmullRomPoint, sampleAtTrack, nearestTrackIndex, groundAtTrack, gridSlotAt, checkpointOfIndex
 game/js/track/geometry.js  15247 bytes  317 lines  decl: buildTrackGeometry
 game/js/track/scenery.js  28150 bytes  526 lines  decl: buildTrackProps

@@ -42,8 +42,9 @@ start audio, then race.
   the final corner, dirt shortcut), Canyon Run (climbs, tunnel arch, jump
   ramp, shortcut), Sky Garden (narrow banked corners above the clouds, rough
   patch that steals grip).
-- **Grand Prix** — three cups (Tidepool, Gale, Tempest) of three tracks each,
-  points 10-8-6-5-4-3-2-1-0-0, cup standings after every race.
+- **Grand Prix** — three cups (Tidepool, Gale, Tempest) of three tracks each
+  (3 laps a race, 4 in Tempest), points 10-8-6-5-4-3-2-1-0-0, cup
+  standings after every race.
 - **Single Race** — track, 1–5 laps, 0–9 rivals, three difficulties.
 - **Time Trial** — solo, best lap/total saved, your best run replayed as a
   translucent ghost.

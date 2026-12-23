@@ -375,16 +375,19 @@ export class Kart {
       tube(out, at(-1.45, side * 0.3, 0.42), p, 0.15 * S, rgb(0x9aa4b0), 8);
       ball(out, p[0], p[1], p[2], 0.11 * S, rgb(0x10131a), 5, 8);
       if (this.boostTimer > 0 || starOn) {
-        // Teardrop flames (stretched ellipsoids), not hanging boxes:
-        // fat orange root, yellow core, blue tip, flickering in length.
-        const flick = 0.85 + Math.sin(time * 41 + side * 2 + this.id) * 0.3;
-        for (const [back, r, len, col] of [
-          [2.1, 0.16, 0.45, 0xff8c1a], [2.48, 0.105, 0.36, 0xffd23e],
-          [2.78, 0.055, 0.26, 0x54c8ff],
+        // Layered teardrop flame: a broad orange sheath, a yellow core
+        // and a near-white heart nested on almost the same centre, each
+        // inner layer reaching a touch farther back. From the chase
+        // camera it reads as one glowing flame with a bright core, not
+        // three stacked cones; a small blue root sits at the nozzle.
+        const flick = 0.9 + Math.sin(time * 41 + side * 2 + this.id) * 0.18;
+        for (const [back, r, len, col, lift] of [
+          [1.98, 0.11, 0.24, 0x54c8ff, 0], [2.12, 0.2, 0.46, 0xff8c1a, 0],
+          [2.2, 0.145, 0.48, 0xffd23e, 0.055], [2.27, 0.09, 0.46, 0xfff6d8, 0.1],
         ]) {
-          const fp = at(-back, side * 0.3, 0.42);
-          ellipsoid(out, fp[0], fp[1], fp[2], r * S, r * S, len * flick * S,
-            rgb(col), yaw, 5, 8);
+          const fp = at(-back, side * 0.3, 0.42 + lift);
+          ellipsoid(out, fp[0], fp[1], fp[2], r * S, r * 0.92 * S,
+            len * flick * S, rgb(col), yaw, 7, 12);
         }
       }
     }
