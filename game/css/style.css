@@ -41,9 +41,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2038;
 #hud-item-icon { font-size: 52px; line-height: 1; font-weight: 900; }
 #hud-item-name { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
 #hud-item.empty { opacity: .55; }
-#hud-message { position: absolute; left: 50%; top: 30%; transform: translate(-50%,-50%);
-  font-size: 84px; font-weight: 900; letter-spacing: 2px; text-align: center;
-  padding: 4px 28px; }
+#hud-message { position: absolute; left: 50%; top: 23%; transform: translate(-50%,-50%);
+  font-size: 46px; font-weight: 900; letter-spacing: 2px; text-align: center;
+  padding: 2px 22px; }
 #hud-message:empty { display: none; }
 #hud-wrongway { position: absolute; left: 50%; top: 15%; transform: translateX(-50%);
   font-size: 40px; font-weight: 900; color: #ff8a7a; letter-spacing: 2px;

@@ -36,44 +36,44 @@ shot-check — headless Chrome (/home/hatch/.cache/ms-playwright/chromium-1255/c
   PASS  cover player is 2nd or 3rd — 3rd / 10
 02-collision.png (?shot=collision)
   PASS  dimensions 1280x720 — 1280x720
-  PASS  size <= 262144 bytes — 136028 bytes
+  PASS  size <= 262144 bytes — 144422 bytes
   PASS  HUD hud-position does not overlap hud-lap — [22,18..202,86] vs [1126,18..1258,71]
   PASS  HUD hud-position does not overlap hud-timer — [22,18..202,86] vs [554,18..726,67]
   PASS  HUD hud-position does not overlap hud-speed — [22,18..202,86] vs [22,642..172,700]
   PASS  HUD hud-position does not overlap hud-item — [22,18..202,86] vs [592,604..688,700]
   PASS  HUD hud-position does not overlap hud-minimap — [22,18..202,86] vs [1104,588..1258,702]
-  PASS  HUD hud-position does not overlap hud-message — [22,18..202,86] vs [449,153..831,280]
+  PASS  HUD hud-position does not overlap hud-message — [22,18..202,86] vs [525,131..755,201]
   PASS  HUD hud-lap does not overlap hud-timer — [1126,18..1258,71] vs [554,18..726,67]
   PASS  HUD hud-lap does not overlap hud-speed — [1126,18..1258,71] vs [22,642..172,700]
   PASS  HUD hud-lap does not overlap hud-item — [1126,18..1258,71] vs [592,604..688,700]
   PASS  HUD hud-lap does not overlap hud-minimap — [1126,18..1258,71] vs [1104,588..1258,702]
-  PASS  HUD hud-lap does not overlap hud-message — [1126,18..1258,71] vs [449,153..831,280]
+  PASS  HUD hud-lap does not overlap hud-message — [1126,18..1258,71] vs [525,131..755,201]
   PASS  HUD hud-timer does not overlap hud-speed — [554,18..726,67] vs [22,642..172,700]
   PASS  HUD hud-timer does not overlap hud-item — [554,18..726,67] vs [592,604..688,700]
   PASS  HUD hud-timer does not overlap hud-minimap — [554,18..726,67] vs [1104,588..1258,702]
-  PASS  HUD hud-timer does not overlap hud-message — [554,18..726,67] vs [449,153..831,280]
+  PASS  HUD hud-timer does not overlap hud-message — [554,18..726,67] vs [525,131..755,201]
   PASS  HUD hud-speed does not overlap hud-item — [22,642..172,700] vs [592,604..688,700]
   PASS  HUD hud-speed does not overlap hud-minimap — [22,642..172,700] vs [1104,588..1258,702]
-  PASS  HUD hud-speed does not overlap hud-message — [22,642..172,700] vs [449,153..831,280]
+  PASS  HUD hud-speed does not overlap hud-message — [22,642..172,700] vs [525,131..755,201]
   PASS  HUD hud-item does not overlap hud-minimap — [592,604..688,700] vs [1104,588..1258,702]
-  PASS  HUD hud-item does not overlap hud-message — [592,604..688,700] vs [449,153..831,280]
-  PASS  HUD hud-minimap does not overlap hud-message — [1104,588..1258,702] vs [449,153..831,280]
+  PASS  HUD hud-item does not overlap hud-message — [592,604..688,700] vs [525,131..755,201]
+  PASS  HUD hud-minimap does not overlap hud-message — [1104,588..1258,702] vs [525,131..755,201]
   PASS  contrast hud-position >= 4.5:1 — 10.30:1, font 46px
   PASS  contrast hud-lap >= 4.5:1 — 10.30:1, font 24px
   PASS  contrast hud-timer >= 4.5:1 — 10.30:1, font 20px
   PASS  contrast hud-speed >= 4.5:1 — 10.30:1, font 22px
   PASS  contrast hud-item >= 4.5:1 — 10.30:1, font 16px
   PASS  no coin overlaps the item-slot zone — 0 coin(s)
-  PASS  player kart box >= 8% of frame height — 29.4% [602,334..845,545]
-  PASS  player kart fully in frame — [602,334..845,545]
-  PASS  Pippa kart box >= 8% of frame height — 12.6% [848,326..993,416]
-  PASS  Pippa kart fully in frame — [848,326..993,416]
-  PASS  Juno kart box >= 8% of frame height — 10.6% [417,337..527,414]
-  PASS  Juno kart fully in frame — [417,337..527,414]
+  PASS  player kart box >= 8% of frame height — 30.6% [558,306..789,526]
+  PASS  player kart fully in frame — [558,306..789,526]
+  PASS  Pippa kart box >= 8% of frame height — 23.8% [796,303..1028,475]
+  PASS  Pippa kart fully in frame — [796,303..1028,475]
+  PASS  Juno kart box >= 8% of frame height — 19.4% [387,313..537,453]
+  PASS  Juno kart fully in frame — [387,313..537,453]
   PASS  player box does not overlap Pippa box
   PASS  player box does not overlap Juno box
   PASS  Pippa box does not overlap Juno box
-  PASS  player kart is the largest kart in frame — player height 212px
+  PASS  player kart is the largest kart in frame — player height 220px
 03-items.png (?shot=items)
   PASS  dimensions 1280x720 — 1280x720
   PASS  size <= 262144 bytes — 147465 bytes

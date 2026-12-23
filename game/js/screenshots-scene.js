@@ -133,8 +133,11 @@ export function setupShot(game, name) {
     // up. Timer and speed match a lap-2 impact still rolling.
     const rival = game.karts[1];
     placeOnTrack(game, game.player, 0.47, 4.4, 17);
-    placeRelative(game, rival, 8.5, -6.0, 9);
-    rival.heading = game.player.heading - 1.05;
+    // Rival right against the player's flank on the asphalt (lateral gap
+    // 2.8, barely ahead), spun across the player's line, so the contact
+    // point sits between two large karts dominating the centre frame.
+    placeRelative(game, rival, 3.6, -0.6, 9);
+    rival.heading = game.player.heading - 0.85;
     rival.vx = Math.sin(rival.heading) * 9;
     rival.vz = Math.cos(rival.heading) * 9;
     rival.speed = 9;
@@ -145,21 +148,23 @@ export function setupShot(game, name) {
     game.player.heldItem = "shield";
     game.player.position = 2;
     game.race.time = 41.2;
+    // Third kart up the road on the asphalt near the player's side, not
+    // stranded on the sand at this bend.
     const third = game.karts[3];
-    placeRelative(game, third, 22, 4.0, 30);
+    placeRelative(game, third, 11, 7.2, 30);
     clearField(game, [rival, third]);
     const cx = (game.player.x + rival.x) / 2;
     const cz = (game.player.z + rival.z) / 2;
     const cy = game.player.groundY;
     game.particles.clear();
-    game.particles.burst(cx, cy + 0.9, cz, 28, 0xffd23e, 12, 0.75, "spark", 0.22);
-    game.particles.burst(cx, cy + 0.9, cz, 14, 0xff8c1a, 9, 0.7, "spark", 0.21);
+    game.particles.burst(cx, cy + 1.5, cz, 28, 0xffd23e, 12, 0.75, "spark", 0.22);
+    game.particles.burst(cx, cy + 1.5, cz, 14, 0xff8c1a, 9, 0.7, "spark", 0.21);
     game.particles.burst(cx, cy + 0.5, cz, 10, 0xd8c9a8, 5, 0.85, "dust", 0.26);
     game.particles.shockwave(cx, cy, cz, 0xffd23e, 7, 0.75);
     game.particles.shockwave(cx, cy, cz, 0xffffff, 5, 0.6);
-    game.particles.update(0.18);
+    game.particles.update(0.14);
     game.hud.flash("CRASH!", 1.1);
-    frameCamera(game, 8.2, 2.4, 3.0, 5.0, 1.3);
+    frameCamera(game, 8.0, 0.8, 3.0, 3.6, 0.9);
   } else if (name === "items") {
     game.startRace({
       mode: "gp", trackId: "sky", laps: 3, aiCount: 9,
