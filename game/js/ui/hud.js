@@ -78,7 +78,7 @@ export class Hud {
     this.speedShown = key;
     const ctx = this.speedometer.getContext("2d");
     const W = this.speedometer.width, H = this.speedometer.height;
-    const cx = W / 2, cy = H / 2 + 14, R = 76;
+    const cx = W / 2, cy = H / 2 + 6, R = 70;
     const MAX = 200;
     const angleFor = (v) => Math.PI * 0.75 + (Math.min(v, MAX) / MAX) * Math.PI * 1.5;
     ctx.clearRect(0, 0, W, H);
@@ -116,9 +116,9 @@ export class Hud {
       ctx.strokeStyle = v >= 170 ? "#ff8a7a" : "#ffffff";
       ctx.stroke();
       if (major) {
-        ctx.font = "900 17px system-ui, sans-serif";
+        ctx.font = "900 15px system-ui, sans-serif";
         ctx.fillStyle = v >= 160 ? "#ff8a7a" : "#ffffff";
-        ctx.fillText(String(v), cx + Math.cos(a) * (R - 30), cy + Math.sin(a) * (R - 30));
+        ctx.fillText(String(v), cx + Math.cos(a) * (R - 25), cy + Math.sin(a) * (R - 25));
       }
     }
     // Needle with counter-tail and hub.
@@ -140,10 +140,10 @@ export class Hud {
     // Digital readout under the hub.
     ctx.font = "900 25px system-ui, sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(String(kmh), cx, cy + 45);
+    ctx.fillText(String(kmh), cx - 8, cy + 42);
     ctx.font = "800 12px system-ui, sans-serif";
     ctx.fillStyle = "#bfe6ff";
-    ctx.fillText("km/h", cx, cy + 66);
+    ctx.fillText("km/h", cx - 8, cy + 61);
     this.speed.setAttribute("aria-label", `Speedometer ${kmh} km/h`);
   }
 
@@ -152,10 +152,20 @@ export class Hud {
     const W = this.minimap.width, H = this.minimap.height;
     ctx.clearRect(0, 0, W, H);
     const samples = race.track.samples;
+    // Normalise to the track bounds so no circuit clips the panel.
+    if (!this.mapBounds || this.mapTrack !== race.track) {
+      this.mapTrack = race.track;
+      const xs = samples.map((s) => s.x), zs = samples.map((s) => s.z);
+      this.mapBounds = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    }
+    const [minX, maxX, minZ, maxZ] = this.mapBounds;
+    const scale = Math.min((W - 18) / (maxX - minX), (H - 18) / (maxZ - minZ));
+    const px = (x) => W / 2 + (x - (minX + maxX) / 2) * scale;
+    const pz = (z) => H / 2 + (z - (minZ + maxZ) / 2) * scale;
     ctx.beginPath();
     for (let i = 0; i <= samples.length; i += 4) {
       const s = samples[i % samples.length];
-      const x = W / 2 + s.x * 0.58, y = H / 2 + s.z * 0.44;
+      const x = px(s.x), y = pz(s.z);
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.closePath();
@@ -164,7 +174,7 @@ export class Hud {
     ctx.lineJoin = "round";
     ctx.stroke();
     for (const kart of race.karts) {
-      const x = W / 2 + kart.x * 0.58, y = H / 2 + kart.z * 0.44;
+      const x = px(kart.x), y = pz(kart.z);
       ctx.beginPath();
       ctx.arc(x, y, kart === player ? 5 : 3.4, 0, Math.PI * 2);
       ctx.fillStyle = kart === player ? "#ffd23e" : "#ff5d5d";

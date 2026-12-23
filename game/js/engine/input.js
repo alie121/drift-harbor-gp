@@ -5,8 +5,8 @@ export const DEFAULT_KEYS = {
   brake: ["ArrowDown", "KeyS"],
   left: ["ArrowLeft", "KeyA"],
   right: ["ArrowRight", "KeyD"],
-  drift: ["ShiftLeft", "Space"],
-  item: ["ControlLeft", "KeyE"],
+  drift: ["ShiftLeft", "ShiftRight", "Space"],
+  item: ["ControlLeft", "ControlRight", "KeyE"],
   camera: ["KeyC"],
   pause: ["Escape", "KeyP"],
 };

@@ -48,8 +48,9 @@ start audio, then race.
 - **Single Race** — track, 1–5 laps, 0–9 rivals, three difficulties.
 - **Time Trial** — solo, best lap/total saved, your best run replayed as a
   translucent ghost.
-- **Battle** — 3 minutes; missile, oil and heavy/crash hits cost a point,
-  most points wins.
+- **Battle** — 3 minutes; everyone starts on 10 points and a landed
+  missile, oil or heavy/crash hit costs a point (shield/star/invulnerability
+  protect it), most points wins.
 - **7 items** from spinning boxes, weighted by position so trailing karts get
   comebacks: Turbo boost, Shield bubble, homing Missile, Oil slick,
   **Star** (8 s invincible rainbow power — faster, shrugs off hits, rams
@@ -90,9 +91,10 @@ Impacts are measured by relative speed at contact:
 | Light | < 15 | push apart, a few sparks, soft tap |
 | Medium | 15–30 | −15% speed, 0.3 s stun, sparks + dust, small shake |
 | Heavy | 30–50 | −30% speed, 0.6 s stun, 0.8 s spin-out (Heavy karts resist), shockwave ring |
-| Crash | > 50 | both spin out 1.0 s, −50% speed, hop, red edge flash, strong shake |
+| Crash | > 50 | both spin out 1.0 s, 0.4 s stun, −50% speed, hop, red edge flash, strong shake |
 
-A shield absorbs one medium-or-heavier hit and shatters. After any hit a
+A shield absorbs one medium-or-heavier hit and shatters (light contact
+only pushes). After any hit a
 1.0 s invulnerability window turns repeat contact into push-only, so stuns
 never chain. Walls bounce about 40% of the normal velocity and scrape with
 sparks. Missiles count as heavy, oil as medium plus spin-out. Collision
@@ -169,12 +171,12 @@ screenshots/             01-cover, 02-collision, 03-items, 04-scope
 2026-12-22, headless Google Chrome for Testing 159.0.8154.6 on Linux,
 game served by `node serve.ts` (full detail in `reports/playtest.md`):
 title → Grand Prix → cup → kart select → race driven by keyboard events
-(Enter/W); the full 3-lap 10-kart Harbor race then ran through the real
-simulation with autopilot input (player finished 9th, 9/10 classified when
-the results state closed the race, best lap 18.3 s, 18 collisions).
+(Enter/W); full 3-lap 10-kart single races then ran through the real
+simulation with autopilot input on all three tracks (10/10 classified
+each in the final audit run).
 Collision tiers light/medium/heavy/crash verified; a shield absorbed a
 heavy hit with no spin, unshielded heavy gave 0.8 s spin + 0.6 s stun.
-Time Trial: run 1 finished and saved a 121-sample ghost, run 2 loaded it.
+Time Trial: run 1 finished and saved its ghost, run 2 loaded it.
 Battle ran the full 180 s to a points result. Audio is synthesised but was
 not heard (headless), and human driving feel / frame rate on a real GPU /
 physical keyboard play remain **not verified**.

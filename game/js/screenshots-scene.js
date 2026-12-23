@@ -114,8 +114,8 @@ export function setupShot(game, name) {
     const p = game.player;
     const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
     game.trackObj.coins.slice(0, 6).forEach((coin, i) => {
-      const d = 10 + i * 3.0;
-      const lat = 6.4 - Math.sin((i / 5) * Math.PI) * 1.0;
+      const d = 15 + i * 3.0;
+      const lat = 4.9 - Math.sin((i / 5) * Math.PI) * 0.8;
       coin.active = true;
       coin.x = p.x + fx * d + fz * lat;
       coin.z = p.z + fz * d - fx * lat;
@@ -247,13 +247,13 @@ export function setupShot(game, name) {
       }
     }
     game.particles.clear();
-    game.particles.burst(cx, cy + 1.5, cz, 30, 0xffc400, 8.5, 0.7, "spark", 0.14);
-    game.particles.burst(cx, cy + 1.5, cz, 16, 0xff6a00, 7.5, 0.65, "spark", 0.13);
-    game.particles.burst(cx, cy + 1.6, cz, 8, 0xffffff, 12, 0.55, "spark", 0.12);
-    game.particles.burst(cx, cy + 0.5, cz, 5, 0xd8c9a8, 4, 0.8, "dust", 0.12);
+    game.particles.burst(cx, cy + 1.5, cz, 22, 0xffc400, 10.5, 0.7, "spark", 0.105);
+    game.particles.burst(cx, cy + 1.5, cz, 12, 0xff6a00, 9.5, 0.65, "spark", 0.1);
+    game.particles.burst(cx, cy + 1.6, cz, 6, 0xffffff, 14, 0.55, "spark", 0.09);
+    game.particles.burst(cx, cy + 0.5, cz, 3, 0xd8c9a8, 4, 0.8, "dust", 0.1);
     game.particles.shockwave(cx, cy, cz, 0xffd23e, 7, 0.75);
     game.particles.shockwave(cx, cy, cz, 0xffffff, 5, 0.6);
-    game.particles.update(0.12);
+    game.particles.update(0.09);
     game.hud.flash("CRASH!", 1.1);
     // Closer and lower: both karts dominate and the empty banked slope
     // that filled the lower frame is cropped to a foreground edge.

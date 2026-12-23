@@ -80,8 +80,9 @@ export const mat4 = {
 /** Format seconds as m:ss.t for lap and race timers. */
 export function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "--:--.-";
-  const m = Math.floor(sec / 60);
-  const s = sec - m * 60;
+  const tenths = Math.round(sec * 10);
+  const m = Math.floor(tenths / 600);
+  const s = (tenths - m * 600) / 10;
   return `${m}:${s.toFixed(1).padStart(4, "0")}`;
 }
 

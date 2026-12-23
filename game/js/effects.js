@@ -187,6 +187,22 @@ export function drawAmbientLife(game, out, time) {
   const kind = game.trackObj.def.props;
   const pal = game.trackObj.palette;
   const eye = game.camera.eye;
+  // Start lamps follow the countdown: reds count down, then green.
+  {
+    const s0 = game.trackObj.samples[0];
+    const yaw = Math.atan2(s0.tx, s0.tz);
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    const race = game.race;
+    const count = race?.state === "countdown"
+      ? Math.max(0, Math.ceil(race.countdown - 0.6)) : 0;
+    [-2.4, -1.2, 0, 1.2, 2.4].forEach((lat, i) => {
+      const lit = race?.state === "countdown" ? i < count : i >= 3;
+      const col = race?.state === "countdown"
+        ? (lit ? 0xff2a1a : 0x3a1512) : (lit ? 0x2ee66b : 0x14301e);
+      ball(out, s0.x + s0.nx * lat - fx * 0.5, s0.y + 8.05,
+        s0.z + s0.nz * lat - fz * 0.5, 0.4, rgb(col), 6, 9);
+    });
+  }
   // Sun disc + halo far along the palette sun direction.
   const sunDir = pal.sun;
   const sunPos = [eye[0] + sunDir[0] * 620, 150 + sunDir[1] * 190, eye[2] + sunDir[2] * 620];

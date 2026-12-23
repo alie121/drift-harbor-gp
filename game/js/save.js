@@ -22,6 +22,29 @@ export function defaultSave() {
   };
 }
 
+const finiteRecord = (v) => {
+  const out = {};
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    for (const [k, n] of Object.entries(v)) {
+      if (Number.isFinite(n) && n >= 0) out[k] = n;
+    }
+  }
+  return out;
+};
+const ghostRecord = (v) => {
+  const out = {};
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    for (const [k, samples] of Object.entries(v)) {
+      if (Array.isArray(samples) && samples.length &&
+          samples.every((row) => Array.isArray(row) && row.length >= 3 &&
+            row.slice(0, 4).every(Number.isFinite))) out[k] = samples;
+    }
+  }
+  return out;
+};
+const clamp01 = (v, fallback) => Number.isFinite(v)
+  ? Math.min(1, Math.max(0, v)) : fallback;
+
 export function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -29,11 +52,31 @@ export function loadSave() {
     const data = JSON.parse(raw);
     if (!data || data.version !== 1) return defaultSave();
     const base = defaultSave();
+    const o = data.options && typeof data.options === "object" ? data.options : {};
+    const keys = { ...base.options.keys };
+    if (o.keys && typeof o.keys === "object") {
+      for (const action of Object.keys(keys)) {
+        const codes = o.keys[action];
+        if (Array.isArray(codes) && codes.length &&
+            codes.every((c) => typeof c === "string" && c)) keys[action] = codes;
+      }
+    }
     return {
-      ...base,
-      ...data,
-      options: { ...base.options, ...(data.options || {}),
-        keys: { ...base.options.keys, ...((data.options || {}).keys || {}) } },
+      version: 1,
+      bestLap: finiteRecord(data.bestLap),
+      bestTotal: finiteRecord(data.bestTotal),
+      ghosts: ghostRecord(data.ghosts),
+      cups: finiteRecord(data.cups),
+      options: {
+        difficulty: ["easy", "normal", "hard"].includes(o.difficulty)
+          ? o.difficulty : base.options.difficulty,
+        camera: ["chase", "close", "cockpit"].includes(o.camera)
+          ? o.camera : base.options.camera,
+        musicVolume: clamp01(o.musicVolume, base.options.musicVolume),
+        sfxVolume: clamp01(o.sfxVolume, base.options.sfxVolume),
+        shake: typeof o.shake === "boolean" ? o.shake : base.options.shake,
+        keys,
+      },
     };
   } catch {
     return defaultSave();

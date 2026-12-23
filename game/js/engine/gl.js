@@ -252,10 +252,12 @@ export class Renderer {
 
   /** Append dynamic vertices (plain array of numbers) for this frame. */
   pushDynamic(verts) {
-    const need = verts.length / 9;
-    if (this.dynCount + need > this.dynCapacity) return;
-    this.dynData.set(verts, this.dynCount * 9);
-    this.dynCount += need;
+    const room = this.dynCapacity - this.dynCount;
+    if (room <= 0) return;
+    // Truncate at a triangle boundary instead of dropping the whole pass.
+    const take = Math.min(verts.length / 9, room - (room % 3));
+    this.dynData.set(verts.slice(0, take * 9), this.dynCount * 9);
+    this.dynCount += take;
   }
 
   drawDynamic(viewProj, alpha = 1) {

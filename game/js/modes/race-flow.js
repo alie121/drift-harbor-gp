@@ -67,7 +67,16 @@ export function showOptionsScreen(game) {
       action: () => {
         game.hud.flash("PRESS A KEY", 2);
         game.input.captureNextKey((code) => {
-          o.keys[action] = [code, ...o.keys[action].slice(1)];
+          if (["Escape", "Enter", "Backspace"].includes(code)) {
+            game.hud.flash("KEY RESERVED FOR MENUS", 1.4);
+            game.showOptions();
+            return;
+          }
+          // A code drives one action only: steal it from any other binding.
+          for (const other of Object.keys(o.keys)) {
+            if (other !== action) o.keys[other] = o.keys[other].filter((c) => c !== code);
+          }
+          o.keys[action] = [code, ...o.keys[action].filter((c) => c !== code)];
           game.input.bindings = o.keys;
           save();
           game.showOptions();
@@ -133,7 +142,8 @@ export function showResultsPanel(game) {
   const race = game.race;
   const player = game.player;
   const isCup = game.config.mode === "gp" && game.cup;
-  if (isCup) {
+  if (isCup && !race.cupPointsAwarded) {
+    race.cupPointsAwarded = true; // re-rendering results never double-counts
     for (const kart of race.standings) {
       const entry = game.cup.standings.find((s) => s.name === kart.name);
       entry.points += pointsFor(kart.position);
@@ -158,10 +168,11 @@ export function showResultsPanel(game) {
     <div class="big-finish">${headline}</div>
     <div class="game-subtitle">${game.trackObj.name} · ${race.mode === "battle" ? "Battle" : `${race.laps} laps`}</div>
     <table class="results-table">${rows}</table>
-    <div class="menu-note">Your best lap <b>${formatTime(player.bestLap)}</b> ·
-      total <b>${formatTime(player.finishTime || race.time)}</b> ·
+    <div class="menu-note">${race.mode === "battle"
+      ? `Battle points <b>${player.battlePoints}</b>`
+      : `Your best lap <b>${formatTime(player.bestLap)}</b> · total <b>${formatTime(player.finishTime || race.time)}</b>`} ·
       collisions <b>${player.collisions}</b> · coins <b>${player.coins}</b></div>
-    ${isCup ? `<h2 style="margin-top:14px">${game.cup.def.name} Standings</h2>
+    ${isCup ? `<h2 style="margin-top:14px">${game.cup.def.name} Standings (top 5)</h2>
       <table class="results-table">${cupRows}</table>` : ""}`);
   panel.classList.add("results");
   const buttons = [];

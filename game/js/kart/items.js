@@ -123,7 +123,7 @@ export class ItemSystem {
       this.missiles.push({
         x: kart.x + fx * 2.6, z: kart.z + fz * 2.6, y: kart.y + 1.1,
         vx: kart.vx + fx * 30, vz: kart.vz + fz * 30,
-        heading: kart.heading, target, owner: kart, life: 7,
+        heading: kart.heading, target, owner: kart, life: 7, age: 0,
       });
       events.push({ type: "missileFired", kart, target });
     }
@@ -199,8 +199,10 @@ export class ItemSystem {
     // Boost pads.
     for (const pad of this.track.boostPads) {
       for (const kart of karts) {
-        if (Math.hypot(kart.x - pad.x, kart.z - pad.z) < 3.6 && !kart.airborne) {
-          if (kart.boostTimer < 0.4) events.push({ type: "padBoost", kart });
+        if (Math.hypot(kart.x - pad.x, kart.z - pad.z) < 3.6 && !kart.airborne
+            && kart.padCooldown <= 0) {
+          kart.padCooldown = 1.2; // one boost per pass, not per frame on the pad
+          events.push({ type: "padBoost", kart });
           kart.applyBoost(1.25, 18);
         }
       }
@@ -209,6 +211,7 @@ export class ItemSystem {
     for (let i = this.missiles.length - 1; i >= 0; i--) {
       const m = this.missiles[i];
       m.life -= dt;
+      m.age = (m.age || 0) + dt;
       const t = m.target;
       if (t && !t.finished) {
         const want = Math.atan2(t.x - m.x, t.z - m.z);
@@ -225,7 +228,8 @@ export class ItemSystem {
       m.y += (((t ? t.y : m.y) + 1.1) - m.y) * Math.min(1, 5 * dt);
       let boom = m.life <= 0;
       for (const kart of karts) {
-        if (kart === m.owner && m.life > 6.4) continue;
+        if (kart.finished) continue;
+        if (kart === m.owner && m.age < 0.6) continue;
         if (Math.hypot(kart.x - m.x, kart.z - m.z) < 2.3 && Math.abs(kart.y + 1 - m.y) < 3) {
           const result = applyImpact(kart, "heavy", events, m.owner);
           if (result !== "shielded" && result !== "pushOnly" && result !== "starred") {
@@ -249,6 +253,7 @@ export class ItemSystem {
       }
       if (s.armTime > 0) continue;
       for (const kart of karts) {
+        if (kart.finished) continue;
         if (Math.hypot(kart.x - s.x, kart.z - s.z) < 2.0 && !kart.airborne) {
           const result = applyImpact(kart, "medium", events, s.owner);
           if (result !== "shielded" && result !== "pushOnly" && result !== "starred") {
@@ -328,12 +333,12 @@ export class ItemSystem {
       // elongated puffs; colour walks from bright exhaust vapour toward
       // sky blue, which fades it against the sky in the opaque pass.
       const trailPoint = (i) => {
-        const d = -3.4 - i * 0.3;
+        const d = -3.4 - i * 0.22;
         const [tx, tz] = at(d);
         return [tx, m.y + i * 0.035 + Math.sin(time * 7 + i * 0.85) * 0.045, tz];
       };
-      for (let i = 0; i < 13; i++) {
-        const t = i / 12;
+      for (let i = 0; i < 17; i++) {
+        const t = i / 16;
         const fade = [
           1.72 - t * 0.72,
           1.82 - t * 0.58,
@@ -342,7 +347,7 @@ export class ItemSystem {
         tube(out, trailPoint(i), trailPoint(i + 1),
           0.11 + Math.sin(t * Math.PI) * 0.13, fade, 6);
         const [tx, ty, tz] = trailPoint(i);
-        const puff = 0.16 + Math.sin(t * Math.PI) * 0.19;
+        const puff = 0.13 + Math.sin(t * Math.PI) * 0.15;
         ellipsoid(out, tx, ty, tz, puff, puff * 0.68, puff * 1.35,
           fade, yaw, 5, 8);
       }

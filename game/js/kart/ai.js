@@ -36,7 +36,7 @@ export function aiInput(kart, ctx) {
     if (bestCoin) { tx = bestCoin.x; tz = bestCoin.z; }
   }
   // Avoid visible oil slicks just ahead.
-  for (const slick of ctx.items.slicks) {
+  for (const slick of ctx.items?.slicks || []) {
     const d = Math.hypot(slick.x - kart.x, slick.z - kart.z);
     if (d < 13) {
       tx += (kart.x - slick.x) * 0.8;
@@ -57,6 +57,23 @@ export function aiInput(kart, ctx) {
     speedMul *= 1 + clamp(gap / 420, -1, 1) * diff.rubber;
   }
   const drift = corner > 0.42 && kart.speed > 24 && ctx.difficulty !== "easy";
+  // Stuck recovery: a kart wedged on a wall or in a pile reverses out
+  // with opposite lock instead of sitting at 0 speed for the whole race.
+  kart.stuckTime = kart.stuckTime || 0;
+  kart.recoverTimer = kart.recoverTimer || 0;
+  if (kart.recoverTimer > 0) {
+    kart.recoverTimer -= 1 / 60;
+    return { throttle: -1, steer: steer >= 0 ? -1 : 1, drift: false, speedMul };
+  }
+  if (ctx.raceTime > 3 && Math.abs(kart.speed) < 2 && !kart.stunned && !kart.finished) {
+    kart.stuckTime += 1 / 60;
+    if (kart.stuckTime > 1.1) {
+      kart.stuckTime = 0;
+      kart.recoverTimer = 0.75;
+    }
+  } else {
+    kart.stuckTime = Math.max(0, kart.stuckTime - 1 / 30);
+  }
   return { throttle, steer, drift, speedMul };
 }
 

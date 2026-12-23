@@ -49,3 +49,17 @@ Step+render measured 2.8 fps equivalent under SwiftShader software GL at
 1280x720 (~200k vertices/frame); real-GPU frame rate remains unverified.
 Screenshot suite `node tools/shot-check.mjs`: all checks pass (120 PASS),
 including speedometer presence/readout/size per racing shot.
+
+## Final audit revision — 2026-12-23 evening WIB
+
+Full audit (screenshots, code, outline/README, kit requirements) fixed:
+continuous unwrapped race progress across the start line (leader no longer
+teleports to last), lap timing from first start-line crossing, AI
+stuck-recovery reversing out of walls/piles (Sky Garden single race went
+from 6/10 classified in 176 s to 10/10 in 59 s), battle points lost only on
+landed hits, boost-pad once-per-pass cooldown, save-data sanitisation,
+keyboard kart select, dynamic start lamps, speedometer/minimap layout.
+Automated suite: **all 51 checks pass**, no console/page errors; single
+races Harbor P10 10/10, Canyon P10 10/10, Sky Garden P9 10/10; battle
+180 s to results. Screenshot suite: all checks pass. Audio heard, human
+feel, real-GPU fps and final rank remain unverified (headless limits).

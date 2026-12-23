@@ -5,7 +5,7 @@
 export function tierOf(relativeSpeed) {
   if (relativeSpeed < 15) return "light";
   if (relativeSpeed < 30) return "medium";
-  if (relativeSpeed < 50) return "heavy";
+  if (relativeSpeed <= 50) return "heavy";
   return "crash";
 }
 
@@ -77,7 +77,7 @@ export class CollisionSystem {
         a.z -= nz * overlap * (wb / total);
         b.x += nx * overlap * (wa / total);
         b.z += nz * overlap * (wa / total);
-        const key = a.id * 100 + b.id;
+        const key = `${Math.min(a.id,b.id)}:${Math.max(a.id,b.id)}`;
         if (this.pairCooldown.has(key)) continue;
         this.pairCooldown.set(key, 0.35);
         const rvx = b.vx - a.vx, rvz = b.vz - a.vz;
@@ -99,19 +99,19 @@ export class CollisionSystem {
           const victim = aStar ? b : a;
           events.push({ type: "contact", a, b, tier: "heavy", x: midX,
             y: Math.max(a.y, b.y) + 0.8, z: midZ, relSpeed });
-          applyImpact(victim, "heavy", events, starKart);
-          victim.battlePoints = Math.max(0, victim.battlePoints - 1);
+          const result = applyImpact(victim, "heavy", events, starKart);
+          if (result === "heavy") victim.battlePoints = Math.max(0, victim.battlePoints - 1);
           events.push({ type: "starHit", kart: victim, owner: starKart,
             x: midX, y: Math.max(a.y, b.y) + 1, z: midZ });
           continue;
         }
         events.push({ type: "contact", a, b, tier, x: midX, y: Math.max(a.y, b.y) + 0.8, z: midZ, relSpeed });
-        applyImpact(a, tier, events, b);
-        applyImpact(b, tier, events, a);
-        if (tier === "heavy" || tier === "crash") {
-          a.battlePoints = Math.max(0, a.battlePoints - 1);
-          b.battlePoints = Math.max(0, b.battlePoints - 1);
-        }
+        const ra = applyImpact(a, tier, events, b);
+        const rb = applyImpact(b, tier, events, a);
+        // Battle points are lost only on a hit that actually lands:
+        // shield, star and invulnerability protect the point too.
+        if (ra === "heavy" || ra === "crash") a.battlePoints = Math.max(0, a.battlePoints - 1);
+        if (rb === "heavy" || rb === "crash") b.battlePoints = Math.max(0, b.battlePoints - 1);
       }
     }
   }

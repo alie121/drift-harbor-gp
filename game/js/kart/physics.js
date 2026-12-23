@@ -81,6 +81,9 @@ export class Kart {
     this.aiOffset = 0;
     this.aiSkill = 1;
     this.ramCooldown = 0;
+    this.padCooldown = 0;
+    this.stuckTime = 0;
+    this.recoverTimer = 0;
   }
 
   get stunned() { return this.stunTimer > 0 || this.spinTimer > 0; }
@@ -99,6 +102,7 @@ export class Kart {
     this.stunTimer = Math.max(0, this.stunTimer - dt);
     this.invulnTimer = Math.max(0, this.invulnTimer - dt);
     this.ramCooldown = Math.max(0, this.ramCooldown - dt);
+    this.padCooldown = Math.max(0, this.padCooldown - dt);
     this.wobble = Math.max(0, this.wobble - dt * 2.4);
     if (this.spinTimer > 0) {
       this.spinTimer = Math.max(0, this.spinTimer - dt);
@@ -290,11 +294,11 @@ export class Kart {
     // Long raking shadow away from the sun (sun sits +x/+z in every
     // palette), then the tight contact core under the chassis.
     ellipse(out, this.x - 1.55, this.groundY + 0.11, this.z - 0.95,
-      1.25 * shScale, 3.1 * shScale, rgb(0x3d5a4a), Math.atan2(-0.85, -0.52));
+      1.25 * shScale, 3.1 * shScale, rgb(0x35424e), Math.atan2(-0.85, -0.52));
     ellipse(out, this.x - 0.7, this.groundY + 0.14, this.z - 0.45,
-      1.55 * shScale, 2.3 * shScale, rgb(0x2c4638), yaw);
+      1.55 * shScale, 2.3 * shScale, rgb(0x27333f), yaw);
     ellipse(out, this.x - 0.4, this.groundY + 0.17, this.z - 0.26,
-      1.25 * shScale, 1.85 * shScale, rgb(0x14261e), yaw);
+      1.25 * shScale, 1.85 * shScale, rgb(0x141c24), yaw);
     ellipse(out, this.x - 0.18, this.groundY + 0.2, this.z - 0.12,
       0.95 * shScale, 1.5 * shScale, rgb(0x060d14), yaw);
 
@@ -382,8 +386,8 @@ export class Kart {
         // three stacked cones; a small blue root sits at the nozzle.
         const flick = 0.9 + Math.sin(time * 41 + side * 2 + this.id) * 0.18;
         for (const [back, r, len, col, lift] of [
-          [1.98, 0.11, 0.24, 0x54c8ff, 0], [2.12, 0.2, 0.46, 0xff8c1a, 0],
-          [2.2, 0.145, 0.48, 0xffd23e, 0.055], [2.27, 0.09, 0.46, 0xfff6d8, 0.1],
+          [1.98, 0.11, 0.24, 0x54c8ff, 0], [2.1, 0.17, 0.42, 0xff7a1a, 0],
+          [2.18, 0.12, 0.44, 0xffb52e, 0.05], [2.24, 0.07, 0.4, 0xffe9a8, 0.09],
         ]) {
           const fp = at(-back, side * 0.3, 0.42 + lift);
           ellipsoid(out, fp[0], fp[1], fp[2], r * S, r * 0.92 * S,

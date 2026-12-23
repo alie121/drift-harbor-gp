@@ -29,7 +29,7 @@ export class Particles {
         vx: Math.sin(a) * sp, vy: up * speed * 0.55, vz: Math.cos(a) * sp,
         life: life * (0.6 + this.rng() * 0.7), age: 0,
         size: size * (0.7 + this.rng() * 0.8), color,
-        spin: this.rng() * 6,
+        spin: this.rng() * 6, floorY: y - 1.7,
       });
     }
   }
@@ -58,7 +58,7 @@ export class Particles {
         p.vx *= 1 - 2.2 * dt; p.vz *= 1 - 2.2 * dt; p.vy *= 1 - 1.6 * dt;
       }
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-      if (p.y < 0.08 && p.kind === "spark") { p.y = 0.08; p.vy *= -0.45; }
+      if (p.y < p.floorY && p.kind === "spark") { p.y = p.floorY; p.vy *= -0.45; }
     }
   }
 

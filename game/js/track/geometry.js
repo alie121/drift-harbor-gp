@@ -257,12 +257,13 @@ export function buildTrackGeometry(track) {
       c % 2 ? rgb(0x14181f) : rgb(0xf8f8f8), gantryYaw);
   }
   box(out, gp[0], gp[1] - 1.45, gp[2], track.width + 5, 0.5, 0.6, rgb(0x22364f), gantryYaw);
-  // Start lights: three red, two green.
+  // Start-light housings; the lamps themselves are dynamic (effects.js)
+  // so they follow the countdown instead of showing red and green at once.
   [-2.4, -1.2, 0, 1.2, 2.4].forEach((lat, i) => {
     const p = edge(s0, lat, 8.05);
     const fx = Math.sin(gantryYaw), fz = Math.cos(gantryYaw);
     ball(out, p[0] - fx * 0.45, p[1], p[2] - fz * 0.45, 0.42,
-      rgb(i < 3 ? 0xff2a1a : 0x2ee66b), 6, 9);
+      rgb(0x1a222e), 6, 9);
   });
   // Pennant flags fluttering along the gantry top (static triangles).
   const flagCols = [0xff5d5d, 0xffd23e, 0x3e9bff, 0x4ecb71, 0xff5d8f];

@@ -11,7 +11,7 @@ import { formatTime } from "../engine/math.js";
 /** The four race modes plus options, as data the hub renders from. */
 export const GRAND_PRIX = {
   id: "gp", label: "Grand Prix",
-  sub: `${CUP_COUNT} cups · points down to 10th`,
+  sub: `${CUP_COUNT} cups · 10-kart points table`,
 };
 export const SINGLE_RACE = {
   id: "single", label: "Single Race",
@@ -264,7 +264,7 @@ export function showSingleSetup(game) {
     { label: `Track: ${trackById(p.trackId).name}`, sub: trackById(p.trackId).tagline,
       action: () => { p.trackId = cycle(TRACKS.map((t) => t.id), p.trackId); showSingleSetup(game); } },
     { label: `Laps: ${p.laps}`, action: () => { p.laps = p.laps % 5 + 1; showSingleSetup(game); } },
-    { label: `Rivals: ${p.aiCount}`, sub: "0–9 AI karts (10 on the grid with you)",
+    { label: `Rivals: ${p.aiCount}`, sub: "0–9 AI rivals join you on the grid",
       action: () => { p.aiCount = (p.aiCount + 1) % 10; showSingleSetup(game); } },
     { label: `Difficulty: ${DIFFICULTY[p.difficulty].name}`,
       action: () => { p.difficulty = cycle(["easy", "normal", "hard"], p.difficulty); showSingleSetup(game); } },
@@ -286,24 +286,23 @@ export function showKartSelect(game) {
   const cardEls = {};
   for (const [id, t] of Object.entries(KART_TYPES)) {
     const card = document.createElement("button");
-    card.className = "kart-card" + (id === chosen.type ? " selected" : "");
+    card.className = "kart-card" + (id === chosen.type ? " chosen" : "");
     card.innerHTML = `<div class="kc-name">${t.name}</div><div class="kc-stats">
       Top speed ${Math.round(t.topSpeed * 3.6)} km/h<br>
       Acceleration ${"●".repeat(Math.round(t.accel / 9))}${"○".repeat(4 - Math.round(t.accel / 9))}<br>
       Handling ${"●".repeat(Math.round(t.handling * 3))}${"○".repeat(4 - Math.round(t.handling * 3))}<br>
       Weight ${t.weight.toFixed(2)}×</div>`;
-    card.addEventListener("click", () => {
-      chosen.type = id;
-      game.audio.unlock();
-      game.audio.click();
-      for (const el of Object.values(cardEls)) el.classList.remove("selected");
-      card.classList.add("selected");
-    });
     cardEls[id] = card;
     cards.appendChild(card);
+    // Keyboard: arrows reach the cards, Enter/Space chooses the kart.
+    game.menus.register(card, () => {
+      chosen.type = id;
+      for (const el of Object.values(cardEls)) el.classList.remove("chosen");
+      card.classList.add("chosen");
+    });
   }
   game.menus.buttonList(panel, [
     { label: "Start Race!", action: () => game.beginPending(chosen.type) },
     { label: "Back", action: () => showTitleScreen(game) },
-  ], () => showTitleScreen(game));
+  ], () => showTitleScreen(game), true);
 }

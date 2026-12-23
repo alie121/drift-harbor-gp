@@ -26,11 +26,12 @@ export class Menus {
   }
 
   /** Render a list of buttons into a container; items: {label, sub, action}. */
-  buttonList(container, items, onBack = null) {
+  buttonList(container, items, onBack = null, append = false) {
     const list = document.createElement("div");
     list.className = "menu-list";
     container.appendChild(list);
-    this.buttons = items.map((item, i) => {
+    const offset = append ? this.buttons.length : 0;
+    const made = items.map((item, i) => {
       const btn = document.createElement("button");
       btn.className = "menu-btn";
       btn.innerHTML = item.sub
@@ -41,12 +42,13 @@ export class Menus {
         this.audio?.click();
         item.action();
       });
-      btn.addEventListener("mouseenter", () => this.select(i));
+      btn.addEventListener("mouseenter", () => this.select(offset + i));
       list.appendChild(btn);
       return { el: btn, action: item.action };
     });
+    this.buttons = append ? [...this.buttons, ...made] : made;
     this.onBack = onBack;
-    this.select(0);
+    this.select(offset);
   }
 
   /** Register an extra clickable card (cup/track scope cards) for keyboard nav. */
@@ -68,6 +70,7 @@ export class Menus {
 
   onKey(e) {
     if (!this.buttons.length && !this.onBack) return;
+    if (e.repeat) return; // one press, one menu action
     if (e.code === "ArrowDown" || e.code === "KeyS") {
       this.select((this.selected + 1) % this.buttons.length);
     } else if (e.code === "ArrowUp" || e.code === "KeyW") {

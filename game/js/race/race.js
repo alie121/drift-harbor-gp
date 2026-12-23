@@ -22,7 +22,9 @@ export class Race {
     this.ghostClock = 0;
     for (const kart of karts) {
       kart.lap = 1;
-      kart.checkpoint = 0;
+      kart.checkpoint = track.checkpointCount - 1; // grid sits before start line
+      kart.lapStarted = false;
+      kart.lastFrac = kart.sampleIdx / 288;
       kart.progress = -10 - kart.position; // grid order until the lights
       kart.lapStart = 0;
     }
@@ -51,6 +53,20 @@ export class Race {
     }
     if (this.state === "results") return;
     this.time += dt;
+    // Ghost samples are stamped by race time; accumulate without drift.
+    if (this.mode === "timetrial" && this.player && !this.player.finished) {
+      this.ghostClock += dt;
+      while (this.ghostClock >= 0.1) {
+        this.ghostClock -= 0.1;
+        const player = this.player;
+        this.ghostSamples.push([
+          Math.round(player.x * 10) / 10,
+          Math.round(player.z * 10) / 10,
+          Math.round(player.heading * 100) / 100,
+          Math.round(player.y * 10) / 10,
+        ]);
+      }
+    }
 
     for (const kart of this.karts) {
       this.updateKartProgress(kart, events);
@@ -71,19 +87,6 @@ export class Race {
       const allDone = this.karts.every((k) => k.finished);
       if (this.finishWindow <= 0 || allDone) this.finishRace(events);
     }
-    // Time-trial ghost: sample the player every 0.1 s.
-    if (this.mode === "timetrial" && player && !player.finished) {
-      this.ghostClock += dt;
-      if (this.ghostClock >= 0.1) {
-        this.ghostClock = 0;
-        this.ghostSamples.push([
-          Math.round(player.x * 10) / 10,
-          Math.round(player.z * 10) / 10,
-          Math.round(player.heading * 100) / 100,
-          Math.round(player.y * 10) / 10,
-        ]);
-      }
-    }
   }
 
   updateKartProgress(kart, events) {
@@ -93,7 +96,11 @@ export class Race {
     // Checkpoints must be passed in order; the lap counts at the start line.
     if (cp === (kart.checkpoint + 1) % track.checkpointCount) {
       kart.checkpoint = cp;
-      if (cp === 0 && this.time > 4) {
+      if (cp === 0 && !kart.lapStarted) {
+        // First crossing starts lap 1 timing; the grid run-up is not a lap.
+        kart.lapStarted = true;
+        kart.lapStart = this.time;
+      } else if (cp === 0) {
         const lapTime = this.time - kart.lapStart;
         kart.lapTimes.push(lapTime);
         kart.bestLap = Math.min(kart.bestLap, lapTime);
@@ -112,14 +119,23 @@ export class Race {
         }
       }
     }
-    kart.progress = (kart.lap - 1) * track.length + frac * track.length +
-      (kart.finished ? track.length * 2 - kart.finishTime : 0);
+    // Continuous unwrapped progress: crossing start (frac .99 -> .01)
+    // must not teleport the leader to last place.
+    let delta = frac - kart.lastFrac;
+    if (delta > 0.5) delta -= 1;
+    if (delta < -0.5) delta += 1;
+    kart.lastFrac = frac;
+    kart.progress += delta * track.length;
+    if (kart.finished) {
+      kart.progress = Math.max(kart.progress,
+        this.laps * track.length + 10000 - kart.finishTime);
+    }
     // Wrong way: heading against the track direction for over a second.
     const s = track.samples[kart.sampleIdx];
     const trackHeading = Math.atan2(s.tx, s.tz);
     const against = Math.abs(wrapAngle(kart.heading - trackHeading)) > (120 * Math.PI) / 180;
     if (against && Math.abs(kart.speed) > 6 && !kart.finished) {
-      kart.wrongWayTime += 1 / 60;
+      kart.wrongWayTime += 1 / 60; // fixed-step simulation
     } else {
       kart.wrongWayTime = 0;
     }
