@@ -88,7 +88,7 @@ export function setupShot(game, name) {
     game.race.time = 8.5;
     const leader = game.karts[1], alongside = game.karts[3], shielded = game.karts[2];
     placeRelative(game, leader, 10, 5.0, 33);
-    placeRelative(game, alongside, 9.5, -7.0, 32);
+    placeRelative(game, alongside, 10.5, -8.4, 32);
     placeRelative(game, shielded, 16, -4.5, 31);
     shielded.shieldTimer = 9;
     const pack = [game.karts[4], game.karts[5], game.karts[6], game.karts[8]];
@@ -151,15 +151,15 @@ export function setupShot(game, name) {
     // Third kart up the road on the asphalt near the player's side, not
     // stranded on the sand at this bend.
     const third = game.karts[3];
-    placeRelative(game, third, 11, 7.2, 30);
+    placeRelative(game, third, 13, 6.6, 30);
     clearField(game, [rival, third]);
     const cx = (game.player.x + rival.x) / 2;
     const cz = (game.player.z + rival.z) / 2;
     const cy = game.player.groundY;
     game.particles.clear();
-    game.particles.burst(cx, cy + 1.5, cz, 28, 0xffd23e, 12, 0.75, "spark", 0.22);
-    game.particles.burst(cx, cy + 1.5, cz, 14, 0xff8c1a, 9, 0.7, "spark", 0.21);
-    game.particles.burst(cx, cy + 0.5, cz, 10, 0xd8c9a8, 5, 0.85, "dust", 0.26);
+    game.particles.burst(cx, cy + 1.5, cz, 38, 0xffd23e, 12, 0.75, "spark", 0.14);
+    game.particles.burst(cx, cy + 1.5, cz, 18, 0xff8c1a, 9, 0.7, "spark", 0.13);
+    game.particles.burst(cx, cy + 0.5, cz, 7, 0xd8c9a8, 5, 0.85, "dust", 0.16);
     game.particles.shockwave(cx, cy, cz, 0xffd23e, 7, 0.75);
     game.particles.shockwave(cx, cy, cz, 0xffffff, 5, 0.6);
     game.particles.update(0.14);

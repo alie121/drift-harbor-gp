@@ -31,3 +31,21 @@ RULES.txt / kit check `competition_open`); first commit 9af700e
 | Finish in 1st place by a human | not verified (autopilot finished 9th) |
 
 Console: no page errors during the run (two 404s for favicon only).
+
+## Revision playtest — 2026-12-23 (speedometer + polish)
+
+Automated suite `node tools/playtest.mjs` (headless Chrome, SwiftShader):
+**all 51 checks pass**, no console/page errors. Covered: title/cup/single/
+options menus, keyboard W/A/E/C, countdown, pause/resume/restart/quit,
+full 3-lap single races finished on all 3 tracks (Harbor P10 10/10
+classified, Canyon P9 10/10, Sky Garden P8 8/10 — results open 10 s after
+the player finishes), cup race 1 points + next-race flow, time-trial ghost
+saved (369 samples) and loaded, full 180 s battle to results, all 7 items
+used by player and missile by AI, collision tiers light/medium/heavy/crash,
+shield absorbs heavy, drift + release mini-boost, off-road slowdown,
+wrong-way warning, all 3 tracks render with the analogue speedometer HUD,
+audio API calls without error (ctx running; not heard), window resize.
+Step+render measured 2.8 fps equivalent under SwiftShader software GL at
+1280x720 (~200k vertices/frame); real-GPU frame rate remains unverified.
+Screenshot suite `node tools/shot-check.mjs`: all checks pass (120 PASS),
+including speedometer presence/readout/size per racing shot.

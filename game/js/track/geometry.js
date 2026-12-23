@@ -27,6 +27,17 @@ export function buildTrackGeometry(track) {
       if (kind === "canyon" && rng() < 0.12) c = shade(rgb(0xb4653a), 0.9 + rng() * 0.2);
       const y = kind === "sky" ? -26 : -0.35;
       quad(out, [gx, y, gz], [gx, y, gz + step], [gx + step, y, gz + step], [gx + step, y, gz], c);
+      // Inner worn patch + speckle so grass/sand reads textured up close.
+      const inset = 1.6 + rng() * 2.4;
+      quad(out, [gx + inset, y + 0.03, gz + inset], [gx + inset, y + 0.03, gz + step - inset],
+        [gx + step - inset, y + 0.03, gz + step - inset],
+        [gx + step - inset, y + 0.03, gz + inset], shade(c, 0.9 + rng() * 0.22));
+      if (rng() < 0.4) {
+        const sx = gx + 2 + rng() * 8, sz = gz + 2 + rng() * 8;
+        quad(out, [sx, y + 0.05, sz], [sx, y + 0.05, sz + 1.7],
+          [sx + 1.7, y + 0.05, sz + 1.7], [sx + 1.7, y + 0.05, sz],
+          shade(c, 0.82 + rng() * 0.3));
+      }
     }
   }
   if (kind === "harbor") {
@@ -124,6 +135,17 @@ export function buildTrackGeometry(track) {
         box(out, p[0], p[1], p[2], 0.34, 1.15, 0.34, rgb(0x3a4048),
           Math.atan2(a.tx, a.tz));
       }
+    }
+    // Aggregate speckle and tar seams worn into the asphalt.
+    if (i % 3 === 0) {
+      const lat = (rng() * 2 - 1) * (hw - 1.2);
+      const p = edge(a, lat, 0.125);
+      box(out, p[0], p[1], p[2], 0.85, 0.045, 0.6,
+        shade(road, 0.72 + rng() * 0.55), Math.atan2(a.tx, a.tz) + rng() * 0.6);
+    }
+    if (i % 24 === 0) {
+      quad(out, edge(a, -hw, 0.12), edge(b, -hw, 0.12), edge(b, hw, 0.12),
+        edge(a, hw, 0.12), shade(road, 0.68));
     }
     // Centre dashes.
     if (i % 8 < 4) {

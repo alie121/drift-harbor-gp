@@ -57,12 +57,21 @@ start audio, then race.
   coins to you).
 - **Coins** — gold lines and arcs on every track; each coin is a small
   speed kick, counted in the HUD and on the results screen.
+- **Analogue speedometer** — a real gauge in the HUD corner: 0–200 km/h
+  dial with tick marks and numbered majors, yellow/red boost zones, a fat
+  needle that sweeps with speed, a cyan arc while boosting, and a big
+  digital km/h readout under the hub.
 - **Living tracks** — layered kart bodywork with spoked steering wheels,
-  suited drivers, exhaust flames and brake lights; textured asphalt with
-  tyre grooves, edge lines, kerbs, guardrails and drift skid marks; harbor
-  cranes, boats, crowds and a lighthouse, canyon strata mesas, a lit tunnel
-  and tumbleweed, sky-garden floating islands, waterfalls and balloons,
-  plus drifting clouds and birds overhead. All procedural WebGL2, no assets.
+  suited drivers who lean into corners, suspension squat/dive, exhaust
+  flames and soft smoke, brake lights and contact shadows; hemisphere +
+  specular + rim lighting under a three-stop sky; textured asphalt with
+  tyre grooves, aggregate speckle, edge lines, kerbs, guardrails and drift
+  skid marks; streak sparks and soft dust on impacts; a rotating
+  lighthouse beam, a sailboat under way, shoreline foam and wave sparkle
+  at the harbor, an eagle, dust devils and tumbleweed in the canyon,
+  waterfall shimmer, sakura petals and balloons over the sky garden, plus
+  drifting clouds, birds and falling leaves overhead. Stylized-realistic
+  low-poly, all procedural WebGL2, no assets.
 - **Drift mini-boosts** in three tiers (blue / orange / purple sparks),
   animated boost pads, off-road slowdown with dust, wrong-way warning,
   mini-map.

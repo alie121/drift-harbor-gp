@@ -7,21 +7,35 @@ layout(location=0) in vec3 aPos;
 layout(location=1) in vec3 aNormal;
 layout(location=2) in vec3 aColor;
 uniform mat4 uMvp;
-out vec3 vColor; out vec3 vNormal; out float vDepth;
+out vec3 vColor; out vec3 vNormal; out float vDepth; out vec3 vWorld;
 void main(){
   vec4 clip = uMvp * vec4(aPos, 1.0);
   gl_Position = clip;
-  vColor = aColor; vNormal = aNormal; vDepth = clip.w;
+  vColor = aColor; vNormal = aNormal; vDepth = clip.w; vWorld = aPos;
 }`;
 const LIT_FS = `#version 300 es
 precision mediump float;
-in vec3 vColor; in vec3 vNormal; in float vDepth;
+in vec3 vColor; in vec3 vNormal; in float vDepth; in vec3 vWorld;
 uniform vec3 uSun; uniform vec3 uFog; uniform float uFogDensity; uniform float uAlpha;
+uniform vec3 uEye;
 out vec4 frag;
 void main(){
   vec3 n = normalize(vNormal);
-  float diff = max(dot(n, normalize(uSun)), 0.0);
-  vec3 col = vColor * (0.52 + 0.58 * diff);
+  vec3 sun = normalize(uSun);
+  float diff = max(dot(n, sun), 0.0);
+  // Hemisphere ambient: sky light from above, warm ground bounce below,
+  // so shaded sides keep colour instead of going flat grey.
+  float hemi = n.y * 0.5 + 0.5;
+  vec3 ambient = mix(vec3(0.48, 0.42, 0.36), vec3(0.52, 0.60, 0.72), hemi);
+  vec3 col = vColor * (ambient + vec3(1.02, 0.96, 0.86) * diff * 0.72);
+  // Sun specular sheen on up-facing and glossy surfaces (paint, water).
+  vec3 view = normalize(uEye - vWorld);
+  vec3 halfVec = normalize(sun + view);
+  float spec = pow(max(dot(n, halfVec), 0.0), 42.0) * 0.34;
+  col += vec3(1.0, 0.97, 0.88) * spec;
+  // Gentle rim light separates karts and props from the background.
+  float rim = pow(1.0 - max(dot(n, view), 0.0), 3.0) * 0.16;
+  col += vec3(0.75, 0.86, 1.0) * rim;
   float f = 1.0 - exp(-uFogDensity * vDepth);
   col = mix(col, uFog, clamp(f, 0.0, 1.0));
   frag = vec4(col, uAlpha);
@@ -35,7 +49,16 @@ precision mediump float;
 in float vY;
 uniform vec3 uTop; uniform vec3 uHorizon;
 out vec4 frag;
-void main(){ frag = vec4(mix(uHorizon, uTop, pow(clamp(vY,0.0,1.0), 0.75)), 1.0); }`;
+void main(){
+  float y = clamp(vY, 0.0, 1.0);
+  // Three-stop gradient: warm haze at the horizon, a bright mid band,
+  // then the deep zenith — reads as real sky depth, not a flat wash.
+  vec3 mid = mix(uHorizon, uTop, 0.45) * 1.06;
+  vec3 col = y < 0.42
+    ? mix(uHorizon * 1.05, mid, smoothstep(0.0, 0.42, y))
+    : mix(mid, uTop, smoothstep(0.42, 1.0, y));
+  frag = vec4(col, 1.0);
+}`;
 
 function compile(gl, type, src) {
   const sh = gl.createShader(type);
@@ -66,7 +89,7 @@ export class Renderer {
     this.lit = program(gl, LIT_VS, LIT_FS);
     this.sky = program(gl, SKY_VS, SKY_FS);
     this.u = {};
-    for (const name of ["uMvp", "uSun", "uFog", "uFogDensity", "uAlpha"]) {
+    for (const name of ["uMvp", "uSun", "uFog", "uFogDensity", "uAlpha", "uEye"]) {
       this.u[name] = gl.getUniformLocation(this.lit, name);
     }
     this.uSkyTop = gl.getUniformLocation(this.sky, "uTop");
@@ -153,6 +176,7 @@ export class Renderer {
   drawStatic(mesh, viewProj) {
     const gl = this.gl;
     gl.uniformMatrix4fv(this.u.uMvp, false, viewProj);
+    gl.uniform3fv(this.u.uEye, this.eye || [0, 8, -14]);
     gl.bindVertexArray(mesh.vao);
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
   }
@@ -169,6 +193,7 @@ export class Renderer {
     const gl = this.gl;
     if (this.dynCount === 0) return;
     gl.uniformMatrix4fv(this.u.uMvp, false, viewProj);
+    gl.uniform3fv(this.u.uEye, this.eye || [0, 8, -14]);
     gl.uniform1f(this.u.uAlpha, alpha);
     gl.bindVertexArray(this.dynVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.dynBuffer);
@@ -188,6 +213,7 @@ export class Renderer {
   }
 
   viewProjection(camera, fovY = 1.15) {
+    this.eye = camera.eye;
     const proj = mat4.perspective(fovY, this.aspect, 0.3, 900);
     const view = mat4.lookAt(camera.eye, camera.target, [0, 1, 0]);
     return mat4.multiply(proj, view);

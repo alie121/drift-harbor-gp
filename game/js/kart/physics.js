@@ -262,9 +262,15 @@ export class Kart {
       ? rgb(rainbow[Math.floor(time * 9 + this.id) % rainbow.length])
       : this.color;
     const wob = Math.sin(time * 26) * 0.16 * this.wobble;
-    const lean = -this.steer * 0.1 + wob;
+    const lean = -this.steer * 0.13 + wob;
     const speedF = clamp(Math.abs(this.speed) / 46, 0, 1);
-    const bob = Math.sin(time * 11 + this.id * 1.7) * 0.035 * (0.3 + speedF);
+    // Suspension: idle bounce grows with speed; body squats under boost
+    // and dives under braking, so acceleration reads in the silhouette.
+    const bob = Math.sin(time * 11 + this.id * 1.7) * 0.035 * (0.3 + speedF)
+      + (this.offroad && Math.abs(this.speed) > 8
+        ? Math.abs(Math.sin(time * 17 + this.id * 3)) * 0.07 : 0);
+    const bodyPitch = this.braking ? 0.045
+      : this.boostTimer > 0 || starOn ? -0.05 : -speedF * 0.012;
     const y = this.y + bob * S;
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
     const at = (fwd, side, up) => [
@@ -274,13 +280,19 @@ export class Kart {
     ];
     const B = (fwd, side, up, sx, sy, sz, color, pitch = 0, roll = lean, dyaw = 0) => {
       const p = at(fwd, side, up);
-      box(out, p[0], p[1], p[2], sx * S, sy * S, sz * S, color, yaw + dyaw, pitch, roll);
+      box(out, p[0], p[1], p[2], sx * S, sy * S, sz * S, color, yaw + dyaw,
+        pitch + bodyPitch, roll);
     };
-    // Soft two-layer blob shadow, stretched along the kart.
-    ellipse(out, this.x, this.groundY + 0.14, this.z, 1.55 * S, 2.15 * S,
-      rgb(0x24382e), yaw);
-    ellipse(out, this.x, this.groundY + 0.17, this.z, 1.15 * S, 1.7 * S,
-      rgb(0x0a1420), yaw);
+    // Contact shadow: three layers offset away from the sun, darkest and
+    // tightest under the chassis, so the kart sits on the road.
+    const airH = clamp(this.y - this.groundY, 0, 4);
+    const shScale = S * (1 + airH * 0.1);
+    ellipse(out, this.x - 0.55, this.groundY + 0.13, this.z + 0.4,
+      1.7 * shScale, 2.35 * shScale, rgb(0x2c4638), yaw);
+    ellipse(out, this.x - 0.35, this.groundY + 0.16, this.z + 0.25,
+      1.3 * shScale, 1.9 * shScale, rgb(0x14261e), yaw);
+    ellipse(out, this.x - 0.18, this.groundY + 0.19, this.z + 0.12,
+      0.95 * shScale, 1.5 * shScale, rgb(0x060d14), yaw);
 
     // --- Bodywork: floor pan, tapered nose, front wing, sidepods, engine.
     B(0, 0, 0.3, 1.95, 0.22, 3.35, rgb(0x22262e));                    // floor pan
@@ -366,13 +378,15 @@ export class Kart {
       B(0.66, side * 0.34, 0.68, 0.26, 0.18, 0.42, rgb(0x22262e));    // boots
     }
     const torsoBob = Math.sin(time * 9 + this.id * 2.3) * 0.03 * (0.4 + speedF);
-    B(-0.32, 0, 1.22 + torsoBob, 0.82, 0.88, 0.58, suit, 0.12);
-    B(-0.18, 0, 1.3 + torsoBob, 0.5, 0.62, 0.14, rgb(0xf8f8f8), 0.12); // chest stripe
-    B(-0.3, 0, 0.92, 0.86, 0.18, 0.6, rgb(0x22262e), 0.12);            // belt
+    // Driver throws their weight into the corner, harder while drifting.
+    const leanSide = this.steer * (this.drifting ? 0.34 : 0.2);
+    B(-0.32, leanSide, 1.22 + torsoBob, 0.82, 0.88, 0.58, suit, 0.12);
+    B(-0.18, leanSide, 1.3 + torsoBob, 0.5, 0.62, 0.14, rgb(0xf8f8f8), 0.12); // chest stripe
+    B(-0.3, leanSide * 0.6, 0.92, 0.86, 0.18, 0.6, rgb(0x22262e), 0.12);      // belt
     const wheelC = at(0.48, 0, 1.24 + torsoBob);
     for (const side of [-1, 1]) {
-      const shoulder = at(-0.22, side * 0.46, 1.48 + torsoBob);
-      const elbow = at(0.14, side * 0.58, 1.14 + torsoBob);
+      const shoulder = at(-0.22, leanSide + side * 0.46, 1.48 + torsoBob);
+      const elbow = at(0.14, leanSide * 0.6 + side * 0.58, 1.14 + torsoBob);
       const hand = at(0.48, side * 0.34, 1.3 + torsoBob);
       tube(out, shoulder, elbow, 0.15 * S, suit, 6);
       tube(out, elbow, hand, 0.13 * S, shade(suit, 0.9), 6);
@@ -385,11 +399,11 @@ export class Kart {
     B(0.48, 0, 1.24 + torsoBob, 0.2, 0.2, 0.12, body, 0.5, 0, this.steer * 0.55);
     // Helmet: shell, centre stripe, dark visor, chin bar.
     const headBob = Math.sin(time * 7.5 + this.id * 3.1) * 0.035 * (0.4 + speedF);
-    p = at(-0.36, 0, 1.92 + headBob);
+    p = at(-0.36, leanSide * 1.25, 1.92 + headBob);
     ball(out, p[0], p[1], p[2], 0.47 * S, body, 7, 11);
-    B(-0.36, 0, 2.32 + headBob, 0.24, 0.14, 0.78, rgb(0xf8f8f8), 0, lean);
-    B(-0.02, 0, 1.96 + headBob, 0.7, 0.3, 0.42, rgb(0x101c28), 0, lean); // visor
-    B(0.02, 0, 1.68 + headBob, 0.62, 0.24, 0.36, shade(body, 0.85), 0, lean);
+    B(-0.36, leanSide * 1.25, 2.32 + headBob, 0.24, 0.14, 0.78, rgb(0xf8f8f8), 0, lean);
+    B(-0.02, leanSide * 1.25, 1.96 + headBob, 0.7, 0.3, 0.42, rgb(0x101c28), 0, lean); // visor
+    B(0.02, leanSide * 1.25, 1.68 + headBob, 0.62, 0.24, 0.36, shade(body, 0.85), 0, lean);
     // Star badge floating over a star-powered kart.
     if (starOn) {
       p = at(0, 0, 3.05 + Math.sin(time * 6) * 0.14);

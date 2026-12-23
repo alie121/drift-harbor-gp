@@ -79,3 +79,8 @@ export const CUPS = [
 ];
 
 export const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];
+
+/** Scope counts derived from the data above, never hand-typed twice. */
+export const TRACK_COUNT = TRACKS.length;
+export const CUP_COUNT = CUPS.length;
+export const CUP_RACE_COUNT = CUPS.reduce((n, cup) => n + cup.tracks.length, 0);

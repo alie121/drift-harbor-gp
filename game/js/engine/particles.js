@@ -1,7 +1,8 @@
-// particles.js — capped particle pool: sparks, dust, smoke, shockwave rings, boost flames.
-// Oldest particles are recycled first; the pool never grows past MAX so effects stay cheap
-// and never bury the HUD.
-import { box, ring, rgb } from "./mesh.js";
+// particles.js — capped particle pool: streak sparks, soft dust/smoke puffs,
+// shockwave rings, boost flames, confetti. Oldest particles are recycled
+// first; the pool never grows past MAX so effects stay cheap and never
+// bury the HUD.
+import { box, ellipsoid, ring, rgb, tube } from "./mesh.js";
 
 const MAX = 420;
 
@@ -33,10 +34,10 @@ export class Particles {
     }
   }
 
-  /** Expanding flat ring on the ground (heavy impacts, missile explosions). */
+  /** Expanding ring hovering just over the ground so karts never bury it. */
   shockwave(x, y, z, colorHex, maxRadius = 6, life = 0.45) {
     this.spawn({
-      kind: "ring", x, y: y + 0.12, z, vx: 0, vy: 0, vz: 0,
+      kind: "ring", x, y: y + 0.55, z, vx: 0, vy: 0, vz: 0,
       life, age: 0, size: maxRadius, color: rgb(colorHex), spin: 0,
     });
   }
@@ -66,13 +67,29 @@ export class Particles {
     for (const p of this.list) {
       const t = p.age / p.life;
       if (p.kind === "ring") {
+        // Thick double ring rising as it expands, clear of kart bodywork.
         const r = 0.6 + (p.size - 0.6) * t;
-        ring(out, p.x, p.y, p.z, r * 0.86, r, p.color, 26);
+        const y = p.y + t * 0.35;
+        ring(out, p.x, y, p.z, r * 0.84, r, p.color, 30);
+      } else if (p.kind === "spark" || p.kind === "flame") {
+        // Streak along the velocity vector: a bright head with a tapered
+        // tail, so impacts read as flying sparks, not floating cubes.
+        const v = Math.hypot(p.vx, p.vy, p.vz) || 1;
+        const len = Math.min(0.85, 0.18 + v * 0.045) * (1 - t * 0.45);
+        const tail = [p.x - (p.vx / v) * len, p.y - (p.vy / v) * len,
+          p.z - (p.vz / v) * len];
+        tube(out, tail, [p.x, p.y, p.z], Math.max(0.028, p.size * 0.34 * (1 - t * 0.5)),
+          p.color, 5);
+        ellipsoid(out, p.x, p.y, p.z, p.size * 0.42, p.size * 0.42, p.size * 0.42,
+          p.color, p.spin, 4, 6);
+      } else if (p.kind === "dust" || p.kind === "smoke") {
+        // Soft flattened puff that grows and settles, never a hard cube.
+        const s = p.size * (1.05 + t * 1.05);
+        ellipsoid(out, p.x, p.y, p.z, s, s * 0.58, s, p.color,
+          p.spin + p.age * 1.6, 5, 8);
       } else {
-        const s = p.kind === "dust" || p.kind === "smoke"
-          ? p.size * (1 + t * 0.55)
-          : p.size * (1 - t * 0.55);
-        box(out, p.x, p.y, p.z, s, s, s, p.color, p.spin + p.age * 7, p.age * 5);
+        const s = p.size * (1 - t * 0.4);
+        box(out, p.x, p.y, p.z, s, s * 0.45, s, p.color, p.spin + p.age * 7, p.age * 5);
       }
     }
   }

@@ -33,8 +33,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2038;
 #hud-timer { position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
   font-size: 20px; font-weight: 800; line-height: 1.05; white-space: nowrap;
   padding: 12px var(--hud-padding); text-align: center; }
-#hud-speed { position: absolute; left: 22px; bottom: 20px; font-size: 22px; font-weight: 900;
-  padding: var(--hud-padding); min-width: 150px; text-align: center; }
+#hud-speed { position: absolute; left: 22px; bottom: 16px; padding: 6px 8px 2px;
+  border-left: 6px solid var(--player-accent); line-height: 0; }
+#hud-speedometer { display: block; width: 208px; height: 168px; }
 #hud-item { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
   width: 96px; height: 96px; border-color: var(--player-accent);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }

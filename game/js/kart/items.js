@@ -305,24 +305,36 @@ export class ItemSystem {
       const at = (d) => [m.x + fx * d, m.z + fz * d];
       let [px, pz] = at(0.2);
       ellipsoid(out, px, m.y, pz, 0.46, 0.46, 1.55, rgb(0xf2f2f2), yaw);
-      [px, pz] = at(1.75);
-      ellipsoid(out, px, m.y, pz, 0.34, 0.34, 0.72, rgb(0xe23b30), yaw);
+      // Painted bands around the body.
+      for (const [d, col] of [[1.05, 0xe23b30], [0.1, 0x22364f], [-0.85, 0xe23b30]]) {
+        const [bx, bz] = at(d);
+        ellipsoid(out, bx, m.y, bz, 0.475, 0.475, 0.16, rgb(col), yaw);
+      }
+      [px, pz] = at(1.85);
+      ellipsoid(out, px, m.y, pz, 0.3, 0.3, 0.85, rgb(0xe23b30), yaw);
+      [px, pz] = at(2.55);
+      ellipsoid(out, px, m.y, pz, 0.13, 0.13, 0.34, rgb(0xffd23e), yaw);
       [px, pz] = at(0.55);
       ellipsoid(out, px, m.y + 0.18, pz, 0.47, 0.3, 0.5, shade(rgb(0x3e9bff), 1.1), yaw);
-      [px, pz] = at(-1.25);
-      box(out, px, m.y, pz, 0.16, 1.8, 0.9, rgb(0xe23b30), yaw);
-      box(out, px, m.y, pz, 1.9, 0.16, 0.9, rgb(0xe23b30), yaw);
-      // Smoke trail: shrinking grey puffs behind the flame.
-      for (let i = 0; i < 3; i++) {
-        const [tx, tz] = at(-3.3 - i * 0.85);
-        const puff = 0.17 + i * 0.06;
-        ellipsoid(out, tx, m.y + Math.sin(time * 7 + i * 1.9) * 0.14, tz,
-          puff, puff * 0.8, puff, shade(rgb(0xd8dee8), 1 - i * 0.13), yaw);
+      // Swept cross fins, angled back like a real rocket.
+      [px, pz] = at(-1.3);
+      box(out, px, m.y, pz, 0.15, 1.95, 0.95, rgb(0xe23b30), yaw, 0.32);
+      box(out, px, m.y, pz, 2.05, 0.15, 0.95, rgb(0xe23b30), yaw, 0, 0.32);
+      // Smoke trail: soft puffs growing and fading behind the flame.
+      for (let i = 0; i < 6; i++) {
+        const [tx, tz] = at(-3.6 - i * 0.8);
+        const puff = 0.13 + i * 0.05;
+        ellipsoid(out, tx, m.y + Math.sin(time * 7 + i * 1.9) * 0.16, tz,
+          puff, puff * 0.78, puff, shade(rgb(0xd8dee8), 1 - i * 0.1), yaw, 5, 8);
       }
-      [px, pz] = at(-2.0);
-      box(out, px, m.y, pz, 0.68, 0.68, 0.8, rgb(0xffa53e), yaw + time * 9);
-      [px, pz] = at(-2.75);
-      box(out, px, m.y, pz, 0.46, 0.46, 0.65, rgb(0xffd23e), yaw - time * 7);
+      // Two-stage flame as stretched teardrops, flickering.
+      const flick = 0.9 + Math.sin(time * 43) * 0.22;
+      [px, pz] = at(-2.15);
+      ellipsoid(out, px, m.y, pz, 0.36, 0.36, 0.72 * flick, rgb(0xffa53e), yaw);
+      [px, pz] = at(-2.95);
+      ellipsoid(out, px, m.y, pz, 0.22, 0.22, 0.55 * flick, rgb(0xffd23e), yaw);
+      [px, pz] = at(-3.55);
+      ellipsoid(out, px, m.y, pz, 0.11, 0.11, 0.36 * flick, rgb(0x54c8ff), yaw);
     }
     for (const s of this.slicks) {
       disc(out, s.x, s.y + 0.17, s.z, 1.9, rgb(0x14181f), 16);

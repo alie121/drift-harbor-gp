@@ -41,6 +41,13 @@ export function emitKartFx(game, kart, dt) {
     game.particles.burst(kart.x - fx * 1.9, kart.y + 0.55, kart.z - fz * 1.9,
       2, 0xffa53e, 2.2, 0.32, "flame", 0.34);
   }
+  // Soft exhaust puffs while the engine works, denser under boost.
+  if (Math.abs(kart.speed) > 6 && game.rng() < (kart.boostTimer > 0 ? 0.85 : 0.3)) {
+    const side = game.rng() < 0.5 ? -0.3 : 0.3;
+    game.particles.burst(
+      kart.x - fx * 1.95 + fz * side, kart.y + 0.42, kart.z - fz * 1.95 - fx * side,
+      1, 0xd8dee8, 1.1, 0.65, "smoke", 0.17);
+  }
   if (kart.offroad && Math.abs(kart.speed) > 10 && game.rng() < 0.75) {
     game.particles.burst(kart.x - fx * 1.2, kart.y + 0.3, kart.z - fz * 1.2,
       1, 0xcbb27a, 2.2, 0.5, "dust", 0.15);
@@ -216,7 +223,47 @@ export function drawAmbientLife(game, out, time) {
     }
     ellipsoid(out, bx, by, bz, 0.42, 0.36, 1.05, shade(col, 1.25), heading, 4, 7);
   }
+  // Falling leaves / petals drifting across every circuit.
+  for (let i = 0; i < 26; i++) {
+    const fall = (time * (1.1 + (i % 4) * 0.22) + i * 7.31) % 26;
+    const lx = ((i * 53.7 + time * 2.1) % 240) - 120 + Math.sin(time * 1.8 + i * 2.4) * 2.4;
+    const lz = ((i * 91.3) % 240) - 120 + Math.cos(time * 1.5 + i) * 2.0;
+    const leafCol = kind === "sky" ? rgb(0xff9ecb)
+      : kind === "canyon" ? rgb(0xe0a266) : rgb(0x7ed491);
+    box(out, lx, 24 - fall, lz, 0.42, 0.08, 0.3, leafCol,
+      time * 2 + i, Math.sin(time * 3 + i) * 0.8);
+  }
   if (kind === "harbor") {
+    // Rotating lighthouse beam sweeping the island.
+    const beamA = time * 0.55;
+    const bfx = Math.sin(beamA), bfz = Math.cos(beamA);
+    tri(out, [-6, 12.9, -6],
+      [-6 + bfx * 95 - bfz * 7, 3.5, -6 + bfz * 95 + bfx * 7],
+      [-6 + bfx * 95 + bfz * 7, 3.5, -6 + bfz * 95 - bfx * 7], rgb(0xfff6c8));
+    ball(out, -6, 12.9, -6, 1.7 + Math.sin(time * 4) * 0.18, rgb(0xfff3b0), 6, 10);
+    // A sailboat under way around the island, heeling and bobbing.
+    const boatA = time * 0.045 + 1.2;
+    const bx2 = Math.sin(boatA) * 196, bz2 = Math.cos(boatA) * 196;
+    const byaw = boatA + Math.PI / 2;
+    const bob = Math.sin(time * 1.6) * 0.35;
+    const heel = Math.sin(time * 1.1) * 0.1;
+    box(out, bx2, -0.6 + bob, bz2, 4.4, 2.2, 12.5, rgb(0xe23b30), byaw, 0, heel);
+    box(out, bx2, 0.9 + bob, bz2, 3.4, 1.1, 5.2, rgb(0xf5f2ea), byaw, 0, heel);
+    tube(out, [bx2, 0.8 + bob, bz2],
+      [bx2 + Math.cos(byaw) * heel * 9, 11.5 + bob, bz2 - Math.sin(byaw) * heel * 9],
+      0.2, rgb(0x8a5a33), 6);
+    const mfx = Math.sin(byaw), mfz = Math.cos(byaw);
+    tri(out, [bx2, 11.2 + bob, bz2], [bx2, 2.4 + bob, bz2],
+      [bx2 - mfx * 5.6, 2.6 + bob, bz2 - mfz * 5.6], rgb(0xffffff));
+    tri(out, [bx2, 11.2 + bob, bz2], [bx2 + mfx * 4.6, 2.6 + bob, bz2 + mfz * 4.6],
+      [bx2, 2.4 + bob, bz2], rgb(0xffd23e));
+    // Shoreline foam ring breathing in and out.
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const r = 209 + Math.sin(time * 1.3 + i * 0.9) * 2.6;
+      box(out, Math.sin(a) * r, -1.15, Math.cos(a) * r, 7.5, 0.3, 1.6,
+        rgb(0xeaf7ff), a + Math.PI / 2);
+    }
     // Wave sparkle strips on the sea + bobbing channel buoys.
     for (let i = 0; i < 46; i++) {
       const a = i * 2.39996; // golden-angle scatter on the water ring
@@ -235,6 +282,21 @@ export function drawAmbientLife(game, out, time) {
       ball(out, bx, bobY + 3.35, bz, 0.5, rgb(0xfff3b0), 5, 7);
     }
   } else if (kind === "canyon") {
+    // A big eagle riding a thermal over the gorge.
+    const ea = time * 0.16 + 2.0;
+    const ex = Math.sin(ea) * 72, ez = Math.cos(ea) * 72;
+    const ey = 52 + Math.sin(time * 0.8) * 3.5;
+    const ehead = ea + Math.PI / 2;
+    const efx = Math.sin(ehead), efz = Math.cos(ehead);
+    const glide = Math.sin(time * 2.2) * 0.22;
+    for (const side of [-1, 1]) {
+      tri(out, [ex, ey, ez],
+        [ex + efx * 2.6, ey + 0.3, ez + efz * 2.6],
+        [ex + efz * side * 6.4 - efx * 1.6, ey + glide * side, ez - efx * side * 6.4 - efz * 1.6],
+        rgb(0x4a3421));
+    }
+    ellipsoid(out, ex, ey, ez, 0.8, 0.65, 2.1, rgb(0x6b4a2f), ehead, 5, 8);
+    ball(out, ex + efx * 2.1, ey + 0.35, ez + efz * 2.1, 0.62, rgb(0xf5f2ea), 5, 8);
     // Tumbleweeds rolling across the infield on the wind.
     for (let i = 0; i < 4; i++) {
       const cycle = (time * (5.5 + i) + i * 97) % 300;
@@ -262,6 +324,23 @@ export function drawAmbientLife(game, out, time) {
       }
     }
   } else {
+    // Waterfall shimmer: bright streaks racing down the infield island fall.
+    for (let i = 0; i < 9; i++) {
+      const drop = (time * 9 + i * 1.83) % 15;
+      const sway = Math.sin(i * 2.7) * 0.85;
+      box(out, 11.5 + sway, 8 - drop, 6 + sway * 0.4, 0.34, 2.6, 0.42,
+        rgb(i % 2 ? 0xeaf7ff : 0xa8d8ff), 0.5);
+    }
+    ellipsoid(out, 11.5, -7.4 + Math.sin(time * 3.2) * 0.25, 6,
+      3.3, 1.15, 3.3, rgb(0xffffff), 0, 5, 9);
+    // Sakura petals swirling around the garden trees.
+    for (let i = 0; i < 22; i++) {
+      const pa = time * (0.5 + (i % 3) * 0.14) + i * 2.83;
+      const pr = 6 + (i % 5) * 3.4;
+      box(out, -4 + Math.sin(pa) * pr, 10.5 + Math.sin(time * 1.7 + i * 1.9) * 2.6,
+        2 + Math.cos(pa) * pr, 0.5, 0.09, 0.36, rgb(0xffb7d9),
+        pa * 2, Math.sin(time * 4 + i));
+    }
     // Hot-air balloons drifting over the garden.
     const balloonCols = [[0xff5d5d, 0xffd23e], [0x3e9bff, 0xffffff],
       [0x9b7bff, 0xff9ecb], [0x4ecb71, 0xffd23e], [0xff8c1a, 0xe23b30]];

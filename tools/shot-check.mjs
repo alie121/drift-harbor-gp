@@ -142,7 +142,8 @@ const PROBE = `(() => {
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     const visible = r.width > 0 && r.height > 0 && cs.display !== "none" &&
-      cs.visibility !== "hidden" && el.textContent.trim() !== "" || id === "hud-minimap" || id === "hud-item";
+      cs.visibility !== "hidden" && el.textContent.trim() !== "" ||
+      id === "hud-minimap" || id === "hud-item" || id === "hud-speed";
     hud[id] = {
       rect: { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom },
       visible: Boolean(visible) && !document.getElementById("hud").classList.contains("hidden"),
@@ -175,6 +176,9 @@ const PROBE = `(() => {
     coinBoxes: game.trackObj.coins.filter(c => c.active).map(c =>
       boxOf([project(c.x-0.8, c.y+0.4, c.z), project(c.x+0.8, c.y+2.0, c.z)])),
     itemName: document.getElementById("hud-item-name").textContent.trim(),
+    speedLabel: document.getElementById("hud-speed").getAttribute("aria-label"),
+    speedKmh: Math.round(Math.abs(player.speed) * 3.6),
+    speedometerCanvas: Boolean(document.getElementById("hud-speedometer")),
     positionText: document.getElementById("hud-position").textContent.trim(),
     panelRect, buttons,
   };
@@ -279,6 +283,14 @@ for (const shot of SHOTS) {
     const playerH = probe.playerBox.y1 - probe.playerBox.y0;
     check(probe.aiBoxes.every(({ box }) => playerH >= box.y1 - box.y0),
       "player kart is the largest kart in frame", `player height ${playerH.toFixed(0)}px`);
+  }
+  if (shot.name !== "finish") {
+    check(probe.speedometerCanvas, "speedometer gauge canvas present");
+    check(probe.speedLabel === `Speedometer ${probe.speedKmh} km/h`,
+      "speedometer readout matches player speed", probe.speedLabel);
+    const sr = probe.hud["hud-speed"].rect;
+    check(sr.x1 - sr.x0 >= 180 && sr.y1 - sr.y0 >= 140,
+      "speedometer dial large enough to read", fmt(sr));
   }
   if (shot.name === "cover") {
     check(/^(2nd|3rd)\b/.test(probe.positionText), "cover player is 2nd or 3rd",
